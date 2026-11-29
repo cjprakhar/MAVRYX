@@ -127,6 +127,26 @@ def all_scenarios() -> dict[str, Scenario]:
     return out
 
 
+# ------------------------------------------------------------------------------------------------
+# EXPLORATORY (post-hoc, Day 3): misspecified-demand family.  Added AFTER seeing the Day-2 results to test
+# the hypothesis that uncertainty-aware calibration helps when the Poisson belief is wrong.  Same shock
+# pattern as TUNING; only the count distribution around the mean changes.  Not part of ``all_scenarios()``.
+# ------------------------------------------------------------------------------------------------
+EXPLORATORY_PARAMS = {
+    "OVERDISPERSED": ("negbin", (1.5,)),         # var = mean + mean^2/1.5  (Fano factor 1 + mean/1.5)
+    "BURSTY": ("bursty", (3.0, 0.2, 5.0)),       # burst x3 (20% of time, mean length 5), calm x0.5
+    "NOISY_RATE": ("noisy", (0.6, 10)),          # lognormal sigma 0.6 per 10-step block and zone
+}
+
+
+def exploratory_scenarios() -> dict[str, Scenario]:
+    out = {}
+    for name, (model, params) in EXPLORATORY_PARAMS.items():
+        t = tuning()
+        out[name] = replace(t, name=name, demand=replace(t.demand, count_model=model, count_params=params))
+    return out
+
+
 def shock_onsets(sc: Scenario) -> list[int]:
     """Start step of each shock (used for adaptation-time analysis)."""
     return sorted(s.start for s in sc.demand.shocks)

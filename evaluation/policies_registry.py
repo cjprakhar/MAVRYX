@@ -37,25 +37,33 @@ def parse_parametrised(name: str):
                         gamma=float(kw.get("g", 0.03)), train_window=int(kw.get("tw", 120)),
                         retrain_every=int(kw.get("re", 20)), nominal_window=int(kw.get("nw", 20)))
         return A1Policy(acfg, CoordinatorConfig(horizon=H, move_cost=float(kw.get("mc", 0.25))), name=name)
+    if kind in ("A1cd", "Nomcd"):
+        from forecasting.change_detection import CDConfig
+        cd = CDConfig(h=float(kw.get("h", 8)), ratio_up=float(kw.get("ru", 3.0)), hold=int(kw.get("hold", 20)),
+                      fast_window=int(kw.get("fw", 5)), move_cost_factor=float(kw.get("mcf", 1.0)))
+        if kind == "A1cd":
+            return _frozen_a1(name, cd=cd, cfg_file=kw.get("cfg", "a1_frozen_config.json"))
+        return NominalPlannerPolicy(window=20, coordinator_cfg=CoordinatorConfig(horizon=6, move_cost=0.25),
+                                    name=name, cd=cd)
     if kind == "OracleP":
         return OraclePolicy(coordinator_cfg=cfg, name=name)
     raise KeyError(f"unknown policy kind {kind!r}")
 
 
 # ---- frozen A1 family (results/a1_frozen_config.json); ablations are CONFIGURATIONS of one class ----
-def _frozen_a1(name: str, **override):
+def _frozen_a1(name: str, cd=None, cfg_file: str = "a1_frozen_config.json", **override):
     import json
     from pathlib import Path
     from agents.a1 import A1Policy
     from forecasting.calibrated_belief import A1Config
-    f = json.loads((Path(__file__).resolve().parent.parent / "results" / "a1_frozen_config.json").read_text())["A1"]
+    f = json.loads((Path(__file__).resolve().parent.parent / "results" / cfg_file).read_text())["A1"]
     kw = dict(use_quantiles=f["use_quantiles"], use_aci=f["use_aci"], use_reliability=f["use_reliability"],
               horizon=f["horizon"], gamma=f["gamma"], alpha_target=f["alpha_target"],
               train_window=f["train_window"], retrain_every=f["retrain_every"], min_train=f["min_train"],
               quantiles=tuple(f["quantile_levels"]), nominal_window=f["nominal_window"],
               ewma_span=f["ewma_span"], monitor_window=f["monitor_window"])
     kw.update(override)
-    return A1Policy(A1Config(**kw), CoordinatorConfig(horizon=kw["horizon"], move_cost=f["move_cost"]), name=name)
+    return A1Policy(A1Config(**kw), CoordinatorConfig(horizon=kw["horizon"], move_cost=f["move_cost"]), name=name, cd=cd)
 
 
 register_policy("A1", lambda: _frozen_a1("A1"))

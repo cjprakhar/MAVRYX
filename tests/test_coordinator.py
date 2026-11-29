@@ -227,3 +227,24 @@ def test_total_identity_for_planner_policies(make):
     m = run_episode(make(), default_scenario().with_horizon(80), 1).metrics
     assert m["total_requests"] == m["requests_served"] + m["unmet_demand"] + m["pending_at_end"]
     assert m["solver_fallbacks"] == 0
+
+
+# ------------------------------------------------------------------ Day 3: explicit backend
+def test_backend_explicit_unknown_raises():
+    with pytest.raises(ValueError):
+        Coordinator(CoordinatorConfig(backend="nope"))
+
+
+def test_unavailable_ortools_raises_not_silent(monkeypatch):
+    import optimization.coordinator as oc
+    from optimization.coordinator import BackendUnavailableError
+    monkeypatch.setattr(oc, "ortools_available", lambda: False)
+    with pytest.raises(BackendUnavailableError):
+        oc.Coordinator(CoordinatorConfig(backend="ortools"))
+    assert oc.Coordinator(CoordinatorConfig(backend="networkx")).backend == "networkx"
+
+
+def test_backend_recorded_in_episode_metrics():
+    from evaluation.experiments import default_scenario, run_episode
+    m = run_episode(NominalPlannerPolicy(), default_scenario().with_horizon(30), 0).metrics
+    assert m["solver_backend"] in ("ortools", "networkx") and m["solver_version"] and m["python_version"]

@@ -45,7 +45,9 @@ class PlannerPolicy:
 
     def reposition(self, obs: StepObservation) -> list[RepositionOrder]:
         self.belief.update(obs)
-        plan = self.coordinator.plan(obs, self.bids(obs))
+        mcf = getattr(self.belief, "move_cost_factor", None)
+        mc = None if mcf is None else self.coordinator.cfg.move_cost * mcf(obs.step)
+        plan = self.coordinator.plan(obs, self.bids(obs), mc)
         self.last_plan = plan
         self.price_log.append(plan.prices)
         return plan.orders
@@ -53,7 +55,9 @@ class PlannerPolicy:
     def episode_stats(self) -> dict:
         c = self.coordinator
         st = np.asarray(c.solve_times) if c.solve_times else np.zeros(1)
-        out = {"solver_backend": c.backend, "n_solves": c.n_solves, "solver_fallbacks": c.n_fallbacks,
+        import sys
+        out = {"solver_backend": c.backend, "solver_version": c.version,
+               "python_version": sys.version.split()[0], "n_solves": c.n_solves, "solver_fallbacks": c.n_fallbacks,
                "solve_time_mean": float(st.mean()), "solve_time_max": float(st.max())}
         if hasattr(self.belief, "episode_stats"):
             out.update(self.belief.episode_stats())
@@ -77,9 +81,13 @@ class NominalPlannerPolicy(PlannerPolicy):
     """Stage B / A1-lite: coordinator + Poisson(sliding-window rate) beliefs."""
 
     def __init__(self, window: int = 20, coordinator_cfg: CoordinatorConfig | None = None,
-                 name: str = "NominalPlanner", **kw) -> None:
+                 name: str = "NominalPlanner", cd=None, **kw) -> None:
         from forecasting.belief import NominalBelief
-        super().__init__(NominalBelief(window=window), coordinator_cfg, name, **kw)
+        belief = NominalBelief(window=window)
+        if cd is not None:                       # Nominal_cd: same planner + change detection
+            from forecasting.change_detection import ChangeDetectionBelief
+            belief = ChangeDetectionBelief(belief, cd)
+        super().__init__(belief, coordinator_cfg, name, **kw)
 
 
 class GreedyDemandPolicy:

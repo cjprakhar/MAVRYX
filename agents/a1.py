@@ -22,12 +22,16 @@ from optimization.coordinator import CoordinatorConfig
 
 class A1Policy(PlannerPolicy):
     def __init__(self, cfg: A1Config | None = None, coordinator_cfg: CoordinatorConfig | None = None,
-                 name: str = "A1", **kw) -> None:
+                 name: str = "A1", cd=None, **kw) -> None:
         cfg = cfg or A1Config()
         ccfg = coordinator_cfg or CoordinatorConfig(horizon=cfg.horizon)
         if ccfg.horizon != cfg.horizon:
             raise ValueError("A1Config.horizon and CoordinatorConfig.horizon must match.")
-        super().__init__(CalibratedQuantileBelief(cfg), ccfg, name, **kw)
+        belief = CalibratedQuantileBelief(cfg)
+        if cd is not None:                       # A1_cd: full A1 + change detection (a configuration)
+            from forecasting.change_detection import ChangeDetectionBelief
+            belief = ChangeDetectionBelief(belief, cd)
+        super().__init__(belief, ccfg, name, **kw)
         self.cfg = cfg
 
     def bids(self, obs: StepObservation) -> np.ndarray:

@@ -28,13 +28,12 @@ AVAILABLE vehicles only (lowest vehicle id first within a zone), execute one ste
 Solver backends
   * ``ortools``  - ``ortools.graph.python.min_cost_flow.SimpleMinCostFlow`` (the specified solver).
   * ``networkx`` - ``networkx.network_simplex`` (exact integer min-cost flow).
-  * ``auto``     - ortools if importable, else networkx.
 NOTE (environment): at the start of Day 2 the OR-Tools DLL was blocked by a Windows Application
 Control policy on the development machine (networkx was used for early development); later in the
 session OR-Tools 9.15 became loadable.  Both backends solve the same exact problem and gave identical
-unmet/moves on 8 replayed evaluation cells; ``auto`` picks OR-Tools when importable.  The backend used
-is now recorded in the metrics (``solver_backend``); the stored Day-2 evaluation did not record it
-(timing suggests OR-Tools, see README).
+unmet/moves on 8 replayed evaluation cells; The backend is explicit
+(default ``ortools``; unavailable -> BackendUnavailableError, never a silent switch) and is recorded in every
+episode (``solver_backend``, ``solver_version``, ``python_version``).
 
 Guard: if the solver raises, reports infeasible, or takes longer than ``time_budget_s`` the step
 falls back to a documented greedy marginal-value rule and the fallback is counted.  (The time
@@ -46,6 +45,7 @@ zone receives no unit.  It is NOT a dual variable.
 """
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 
@@ -60,12 +60,17 @@ class SolverError(RuntimeError):
     pass
 
 
+class BackendUnavailableError(RuntimeError):
+    """The explicitly requested solver backend cannot be used."""
+
+
 @dataclass
 class CoordinatorConfig:
     horizon: int = 6
     move_cost: float = 0.03          # per move arc, in value units (probability of serving)
     time_budget_s: float = 0.5
-    backend: str = "auto"            # auto | ortools | networkx
+    backend: str = field(default_factory=lambda: os.environ.get("MAVRYX_BACKEND", "ortools"))
+    # ortools | networkx - explicit; env var MAVRYX_BACKEND overrides the default; NO silent fallback
     max_units_per_node: int = 30     # cap on parallel value arcs per (zone, k)
 
 
@@ -95,7 +100,8 @@ def node_id(z: int, k: int, H: int) -> int:
     return z * (H + 1) + k
 
 
-def build_network(obs: StepObservation, values: np.ndarray, cfg: CoordinatorConfig) -> _Network:
+def build_network(obs: StepObservation, values: np.ndarray, cfg: CoordinatorConfig,
+                  move_cost: float | None = None) -> _Network:
     """Assemble the time-expanded network (see module docstring)."""
     Z, H = obs.n_zones, cfg.horizon
     tm = obs.travel
@@ -120,7 +126,7 @@ def build_network(obs: StepObservation, values: np.ndarray, cfg: CoordinatorConf
         net.tails.append(u); net.heads.append(v); net.caps.append(cap)
         net.costs.append(cost); net.kinds.append(kind)
 
-    mc = int(round(cfg.move_cost * COST_SCALE))
+    mc = int(round((cfg.move_cost if move_cost is None else move_cost) * COST_SCALE))
     for z in range(Z):
         for k in range(H):
             add(node_id(z, k, H), node_id(z, k + 1, H), total, 0, ("stay", z, k))
@@ -193,14 +199,27 @@ class Coordinator:
             self._solver, self.backend = solver, "custom"
         else:
             b = self.cfg.backend
-            if b == "auto":
-                b = "ortools" if ortools_available() else "networkx"
             if b not in BACKENDS:
-                raise ValueError(f"unknown backend {b!r}")
+                raise ValueError(f"unknown backend {b!r}; choose one of {sorted(BACKENDS)}")
+            if b == "ortools" and not ortools_available():
+                raise BackendUnavailableError(
+                    "backend 'ortools' requested but OR-Tools cannot be imported "
+                    "(not installed, or its native DLL is blocked). Install it or request "
+                    "backend='networkx' explicitly - there is no automatic fallback.")
             self._solver, self.backend = BACKENDS[b], b
             if b == "networkx":
                 import networkx  # noqa: F401  (warm the import so it is not charged to solve time)
+        self.version = self._lib_version()
         self.reset_stats()
+
+    def _lib_version(self) -> str:
+        if self.backend == "ortools":
+            import ortools
+            return f"ortools {ortools.__version__}"
+        if self.backend == "networkx":
+            import networkx
+            return f"networkx {networkx.__version__}"
+        return "custom"
 
     def reset_stats(self) -> None:
         self.n_solves = 0
@@ -208,11 +227,11 @@ class Coordinator:
         self.solve_times: list[float] = []
 
     # ------------------------------------------------------------------------------- planning
-    def plan(self, obs: StepObservation, values: np.ndarray) -> Plan:
+    def plan(self, obs: StepObservation, values: np.ndarray, move_cost: float | None = None) -> Plan:
         """``values[z, k, u]`` marginal values, ``k = 0..H`` (see bidding.marginal_values)."""
         if not any(v.status is VehicleStatus.AVAILABLE for v in obs.vehicles):
             return Plan([], False, 0.0, "no_idle", np.zeros(obs.n_zones), 0.0)
-        net = build_network(obs, values, self.cfg)
+        net = build_network(obs, values, self.cfg, move_cost)
         t = time.perf_counter()
         self.n_solves += 1
         try:
@@ -224,7 +243,7 @@ class Coordinator:
             elapsed = time.perf_counter() - t
             self.n_fallbacks += 1
             self.solve_times.append(elapsed)
-            orders = self.greedy_orders(obs, values)
+            orders = self.greedy_orders(obs, values, move_cost)
             return Plan(orders, True, elapsed, f"fallback:{type(exc).__name__}",
                         np.zeros(obs.n_zones), None, {})
         self.solve_times.append(elapsed)
@@ -266,7 +285,8 @@ class Coordinator:
         return orders
 
     # ------------------------------------------------------------------------------ fallback
-    def greedy_orders(self, obs: StepObservation, values: np.ndarray) -> list[RepositionOrder]:
+    def greedy_orders(self, obs: StepObservation, values: np.ndarray,
+                      move_cost: float | None = None) -> list[RepositionOrder]:
         """Greedy marginal-value rule (documented fallback).
 
         Vehicles are processed in id order.  A vehicle's candidate gain for zone ``z`` is
@@ -274,7 +294,8 @@ class Coordinator:
         in / assigned to z, so a crowded zone is worth less); staying costs nothing.  The vehicle
         moves only if some other zone strictly beats staying; ties go to the lower zone index.
         """
-        Z, H, mc = obs.n_zones, self.cfg.horizon, self.cfg.move_cost
+        Z, H = obs.n_zones, self.cfg.horizon
+        mc = self.cfg.move_cost if move_cost is None else move_cost
         used = np.zeros(Z, dtype=int)
         for v in obs.vehicles:
             if v.status is not VehicleStatus.AVAILABLE:

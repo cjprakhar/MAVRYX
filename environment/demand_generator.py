@@ -1,4 +1,4 @@
-﻿"""Poisson demand generation with SPIKE / COLLAPSE / RAMP shocks.
+"""Poisson demand generation with SPIKE / COLLAPSE / RAMP shocks.
 
 Model: ``count[t, z] ~ Poisson(base_rate[z] * multiplier[t, z])``.
 
@@ -119,8 +119,22 @@ class DemandConfig:
     horizon: int = 200
     base_rates: tuple[float, ...] = DEFAULT_BASE_RATES
     shocks: tuple[Shock, ...] = field(default_factory=tuple)
+    # Day 3 (EXPLORATORY scenarios only): count distribution around the shock-modulated mean rate.
+    #   "poisson"   (default, Day 1-2 behaviour, RNG usage unchanged)
+    #   "negbin"    counts ~ Poisson(rate * G), G ~ Gamma(shape=k, scale=1/k): mean = rate,
+    #               var = rate + rate^2 / k;   count_params = (k,)
+    #   "bursty"    per-zone 2-state Markov-modulated Poisson: burst multiplier m_b with stationary prob
+    #               pi_b and mean burst length L, calm multiplier chosen so the long-run mean is the
+    #               Poisson mean;  count_params = (m_b, pi_b, L)
+    #   "noisy"     multiplicative lognormal rate noise per block of B steps and zone, mean 1
+    #               (mu = -sigma^2/2);  count_params = (sigma, B)
+    # All draw from the same demand stream (stream 0 of SeedSequence(seed)), pre-generated, policy independent.
+    count_model: str = "poisson"
+    count_params: tuple = ()
 
     def __post_init__(self) -> None:
+        if self.count_model not in ("poisson", "negbin", "bursty", "noisy"):
+            raise ValueError(f"unknown count_model {self.count_model!r}")
         if self.horizon < 1:
             raise ValueError("horizon must be >= 1.")
         rates = np.asarray(self.base_rates, dtype=float)
@@ -170,6 +184,37 @@ def generate_demand_trace(config: DemandConfig, seed: int) -> DemandTrace:
     """Sample the full demand trace for ``seed`` (policy independent)."""
     rates = expected_rate_matrix(config)
     demand_rng = spawn_streams(seed)[0]
-    counts = demand_rng.poisson(rates).astype(np.int64)
+    if config.count_model == "poisson":
+        counts = demand_rng.poisson(rates).astype(np.int64)
+    else:
+        counts = demand_rng.poisson(rates * modulation_matrix(config, demand_rng)).astype(np.int64)
     return DemandTrace(counts=counts, rates=rates, seed=seed)
+
+
+def modulation_matrix(config: DemandConfig, rng: np.random.Generator) -> np.ndarray:
+    """Mean-1 multiplicative modulation ``[T, Z]`` for the non-Poisson count models (see DemandConfig)."""
+    T, Z = config.horizon, config.n_zones
+    p = config.count_params
+    if config.count_model == "negbin":
+        k = float(p[0]) if p else 2.0
+        return rng.gamma(shape=k, scale=1.0 / k, size=(T, Z))
+    if config.count_model == "noisy":
+        sigma, B = (float(p[0]), int(p[1])) if len(p) >= 2 else (0.5, 10)
+        nb = -(-T // B)
+        blocks = rng.lognormal(mean=-sigma ** 2 / 2, sigma=sigma, size=(nb, Z))
+        return np.repeat(blocks, B, axis=0)[:T]
+    # bursty
+    mb, pib, L = (float(p[0]), float(p[1]), float(p[2])) if len(p) >= 3 else (3.0, 0.2, 5.0)
+    mq = (1.0 - pib * mb) / (1.0 - pib)
+    if mq < 0:
+        raise ValueError("bursty parameters imply a negative calm multiplier")
+    p_bc = 1.0 / L                              # burst -> calm
+    p_cb = p_bc * pib / (1.0 - pib)             # calm -> burst  (stationary P(burst) = pib)
+    state = rng.random(Z) < pib
+    out = np.empty((T, Z))
+    for t in range(T):
+        out[t] = np.where(state, mb, mq)
+        u = rng.random(Z)
+        state = np.where(state, u >= p_bc, u < p_cb)
+    return out
 

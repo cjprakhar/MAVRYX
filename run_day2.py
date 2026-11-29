@@ -22,12 +22,12 @@ from evaluation.suite import run_suite
 R = Path(__file__).resolve().parent / "results"
 
 
-def do_eval(n_seeds: int = 30, workers: int = 6) -> None:
+def do_eval(n_seeds: int = 30, workers: int = 6, out: str = "day2_metrics.csv", policies=None) -> None:
     t = time.time()
-    df = run_suite(list(all_scenarios().values()), POLICY_ORDER, list(EVAL_SEEDS)[:n_seeds], workers)
+    df = run_suite(list(all_scenarios().values()), policies or POLICY_ORDER, list(EVAL_SEEDS)[:n_seeds], workers)
     R.mkdir(exist_ok=True)
-    df.to_csv(R / "day2_metrics.csv", index=False)
-    print(f"wrote {R / 'day2_metrics.csv'} ({len(df)} rows) in {time.time() - t:.0f}s")
+    df.to_csv(R / out, index=False)
+    print(f"wrote {R / out} ({len(df)} rows) in {time.time() - t:.0f}s")
 
 
 def fmt(x, d=2):
@@ -59,4 +59,8 @@ def do_figures() -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
-    {"eval": do_eval, "report": do_report, "figures": do_figures}[cmd]()
+    if cmd == "eval" and len(sys.argv) > 2:          # python run_day2.py eval <out.csv> [nseeds] [policy,policy]
+        do_eval(int(sys.argv[3]) if len(sys.argv) > 3 else 30, 6, sys.argv[2],
+                sys.argv[4].split(",") if len(sys.argv) > 4 else None)
+    else:
+        {"eval": do_eval, "report": do_report, "figures": do_figures}[cmd]()
