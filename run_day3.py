@@ -49,8 +49,30 @@ def _run(scs, pols, out, seeds=EVAL_SEEDS):
     print(f"wrote {R / out} ({len(df)} rows) in {time.time() - t:.0f}s", flush=True)
 
 
+def report():
+    """Builds the Day-3 table CSVs from the metrics files (then run make_day3_md.py)."""
+    from evaluation.day3_report import detection_table, paired_table
+    from evaluation.scenarios import exploratory_scenarios
+    old = pd.read_csv(R / "day2_metrics_rerun_ortools.csv")
+    cd = pd.read_csv(R / "day3_cd_metrics.csv")
+    df = pd.concat([old[old.policy.isin(["A0", "A0_none", "NominalPlanner", "A1", "Oracle"])], cd], ignore_index=True)
+    df.to_csv(R / "day3_combined_7scen.csv", index=False)
+    scs = all_scenarios()
+    paired_table(df, scs, ["A0", "A0_none", "NominalPlanner", "A1", "A1_cd", "Nominal_cd", "Oracle"]).to_csv(R / "day3_7scen_table.csv", index=False)
+    detection_table(cd, scs).to_csv(R / "day3_detection.csv", index=False)
+    ex = pd.read_csv(R / "day3_expl_metrics.csv")
+    paired_table(ex, exploratory_scenarios(), EXPL_POLICIES).to_csv(R / "day3_exploratory_table.csv", index=False)
+    detection_table(ex, exploratory_scenarios()).to_csv(R / "day3_exploratory_detection.csv", index=False)
+    rb = pd.read_csv(R / "day3_robust_metrics.csv")
+    paired_table(rb, {n: tuning() for n in rb.scenario.unique()}, ROBUST_POLICIES).to_csv(R / "day3_robust_table.csv", index=False)
+    print("tables written")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
+    if cmd == "report":
+        report()
+        sys.exit(0)
     if cmd == "eval_cd":
         _run(list(all_scenarios().values()), ["A1_cd", "Nominal_cd"], "day3_cd_metrics.csv")
     elif cmd == "eval_expl":

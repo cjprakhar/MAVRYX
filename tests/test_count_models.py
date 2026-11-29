@@ -57,3 +57,14 @@ def test_exploratory_scenarios_share_tuning_shocks():
 def test_unknown_model_rejected():
     with pytest.raises(ValueError):
         DemandConfig(count_model="nope")
+
+
+@pytest.mark.parametrize("scn", ["OVERDISPERSED", "BURSTY", "NOISY_RATE"])
+@pytest.mark.parametrize("pol", ["A1_cd", "Nominal_cd", "A1", "A0_none"])
+def test_identity_for_new_policies_and_exploratory_scenarios(scn, pol):
+    from evaluation.experiments import run_episode
+    from evaluation.suite import make_policy
+    sc = exploratory_scenarios()[scn].with_horizon(90)
+    m = run_episode(make_policy(pol), sc, 1).metrics
+    assert m["total_requests"] == m["requests_served"] + m["unmet_demand"] + m["pending_at_end"]
+    assert m.get("solver_fallbacks", 0) == 0

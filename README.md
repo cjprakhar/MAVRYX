@@ -3,6 +3,8 @@
 Theme 4, Problem 7 (splitting a shared resource when demand keeps changing).
 Scenario: flood/emergency response â€” repositioning a finite ambulance fleet across 8 zones.
 
+> **Status (Day 3, 29 Nov 2026 evening): see section 16 (results, honest framing, abstract mapping). Day-2 status follows.**
+>
 > **Status (Day 2, 29 Nov 2026): Stages A-D complete (Stage E not done). A1 is implemented and evaluated; see section 15 and `results/day2_summary.md`.
 > Sections 1-14 describe Day 1 and are partly superseded (dispatch rule, calibration numbers, A1 'planned') - section 15 is authoritative.**
 
@@ -247,4 +249,39 @@ python run_day2.py eval              # Stage D: all scenarios x policies x seeds
 python run_day2.py report            # summary CSVs
 python run_day2.py figures           # figures in results/
 python make_summary_md.py            # results/day2_summary.md
+```
+
+
+## 16. Day 3 - reproducibility, change detection, misspecified demand, honest framing
+
+Full write-up: **`results/day3_summary.md`** (tables with 95% paired-bootstrap CIs, win/tie/loss, abstract-to-result mapping, suggested abstract/pitch wording, limitations).
+
+**Headline (read this first).** Primary baselines are now **A0_none** (no repositioning) and **NominalPlanner** next to A0 (return-home). After the dispatch-rule change A0 (return-home) is slightly *worse* than A0_none, so "A1 beats A0" must **not** be read as "A1 beats a good simple baseline":
+A1 beats A0 significantly in 4/7 scenarios, but ties A0_none in 6/7 (loses in LARGER_SPIKE) and ties NominalPlanner in 6/7 (loses in COLLAPSE). Day-2 numbers are unchanged.
+
+| Stage | Result |
+|---|---|
+| 1 Reproducibility | Day-2 re-run on OR-Tools 9.15 is identical in all 2,100 cells (the stored run used OR-Tools). OR-Tools vs networkx give different plans in 120/210 planner cells (tie-breaking; aggregate effect within noise; A1 differs in 1/70). Backend/version/Python recorded per episode; explicit backend, no silent fallback; `requirements.txt` pinned; `ENVIRONMENT.md`. |
+| 2 Move-penalty diagnostic | On tuning seeds A1 makes ~1.5 repositioning trips/run (almost A0_none) and ties it; the Day-2 loss in LARGER_SPIKE is a few trips changing trajectories. No hyperparameter changed, no v2 file. |
+| 3 Change detection (NEW) | Poisson CUSUM; spike delay 1.6-7.4 steps (100% detected), 0.4 false alarms/100 steps on no-shock data; **no gain** in unmet or adaptation (Nominal_cd is worse than NominalPlanner on TUNING). Diagnostic: *perfect* instantaneous detection recovers only ~10% of the Oracle gap (19.90 vs A0_none 20.47 vs Oracle 14.97) - ~90% of the headroom is foresight. Frozen in `results/a1_frozen_config_v3.json`. |
+| 4 Misspecified demand (**EXPLORATORY, post-hoc**) | OVERDISPERSED / BURSTY / NOISY_RATE: A1, A1_noACI, A1_cd tie NominalPlanner and A0_none; the hypothesis "calibration helps when the model is wrong" is not supported. |
+| 5 Robustness | Fleet 14/20/26, travel x0.7/x1.3, max_wait 3/4/6: ranking stable; A1 beats A0_none significantly only at travel x1.3. |
+| 6 Framing | `results/day3_summary.md` sections 7-10. The abstract text was not available to me; mapping uses the claims implied by the task/README. |
+| 7 Replay figure | `results/fig_replay.png` (static frames, seed 0, TUNING; generated with `MAVRYX_BACKEND=networkx` because OR-Tools was blocked again at that moment). It shows the Oracle stationing units in zone E before the spike while the others react. |
+
+**Environment caveat:** OR-Tools is intermittently blocked by a Windows Application Control policy on this machine. All evaluation CSVs were produced while it was loadable (each row records `ortools 9.15.6755`); the library raises `BackendUnavailableError` instead of silently switching.
+
+Not done / caveats: BOCPD (CUSUM used instead); the collapse branch of the detector is disabled; scikit-learn still blocked (NumPy linear quantile regression).
+
+### Commands
+```bash
+python -m pytest -v                                   # 149 tests: 148 passed + 1 skipped (OR-Tools cross-check) while OR-Tools is blocked; conftest then selects networkx explicitly
+python run_day2.py eval day2_metrics_rerun_ortools.csv           # Stage 1 re-run (~11 min)
+MAVRYX_BACKEND=networkx python run_day2.py eval day2_metrics_networkx_planners_seeds0-9.csv 10 NominalPlanner,A1,Oracle
+python diag_larger_spike.py                           # Stage 2 (tuning seeds)
+python diag_current_rate.py                           # Stage 3 diagnostic (tuning seeds)
+python run_day3.py eval_cd; python run_day3.py eval_noshock; python run_day3.py eval_expl; python run_day3.py eval_robust
+python headroom_exploratory.py                        # Stage 4 headroom (A0 vs Oracle)
+python make_day3_md.py                                # results/day3_summary.md (tables from the CSVs)
+python make_replay.py                                 # Stage 7 figure
 ```
