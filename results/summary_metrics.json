@@ -1,0 +1,65 @@
+{
+  "policy": "A0[return_home]",
+  "seed": 7,
+  "shocks": [
+    {
+      "kind": "SPIKE",
+      "zones": [
+        4
+      ],
+      "start": 80,
+      "duration": 50,
+      "multiplier": 10.0
+    },
+    {
+      "kind": "RAMP",
+      "zones": [
+        2
+      ],
+      "start": 100,
+      "duration": 60,
+      "start_multiplier": 1.0,
+      "end_multiplier": 5.0,
+      "after": "hold"
+    }
+  ],
+  "simulation_steps": 200,
+  "total_zones": 8,
+  "total_ambulances": 20,
+  "total_requests": 894,
+  "requests_served": 824,
+  "unmet_demand": 70,
+  "pending_at_end": 0,
+  "unmet_including_pending": 70,
+  "service_rate": 0.9217002237136466,
+  "unmet_rate": 0.07829977628635347,
+  "unmet_including_pending_rate": 0.07829977628635347,
+  "avg_response_time": 2.0230582524271843,
+  "p95_response_time": 5.0,
+  "avg_waiting_time": 1.1262135922330097,
+  "units_moved": 301,
+  "dispatch_trips": 224,
+  "reposition_trips": 77,
+  "vehicle_utilization": 0.861,
+  "worst_zone_unmet_share": 0.2235294117647059,
+  "zone_unmet": {
+    "A": 6,
+    "B": 8,
+    "C": 10,
+    "D": 10,
+    "E": 5,
+    "F": 4,
+    "G": 19,
+    "H": 8
+  },
+  "zone_served": {
+    "A": 70,
+    "B": 37,
+    "C": 179,
+    "D": 67,
+    "E": 318,
+    "F": 35,
+    "G": 66,
+    "H": 52
+  }
+}

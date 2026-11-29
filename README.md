@@ -1,0 +1,204 @@
+﻿# MAVRYX â€” Uncertainty-Aware Multi-Agent Resource Allocation Under Changing Demand
+
+Theme 4, Problem 7 (splitting a shared resource when demand keeps changing).
+Scenario: flood/emergency response â€” repositioning a finite ambulance fleet across 8 zones.
+
+> **Status (Day 1, 28 Nov 2026): simulation foundation + A0 baseline only.
+> A1 (the proposed method) is NOT implemented, and NO A1 results exist.**
+> Every number in this README comes from A0 runs.
+
+## 1. Objective and problem statement
+
+Compare two strategies on **identical seeded demand traces**:
+
+* **A0 (baseline, implemented):** place vehicles by historical demand share; nearest-free-vehicle
+  dispatch; idle vehicles return to their home zone.
+* **A1 (proposed, planned):** quantile forecasting + Adaptive Conformal Inference + reliability
+  monitoring + marginal-value bids + rolling-horizon OR-Tools min-cost flow.
+
+Demand changes (spikes, collapses, ramps) and the fleet is finite; the question is how much better
+*positioning* under uncertainty can do than a static, history-based plan.
+
+## 2. Architecture
+
+```
+environment/   simulation.py (core sim + shared dispatch)  demand_generator.py  travel_matrix.py
+               policy.py (AllocationPolicy interface)       pettingzoo_env.py (wrapper, separate)
+evaluation/    baseline.py (A0)  metrics.py  experiments.py (run_episode / run_paired)
+visualization/ dashboard.py (static Matplotlib)
+agents/ forecasting/ optimization/   placeholders for A1 â€” raise NotImplementedError
+calibrate.py   scenario calibration         main.py   CLI runner         tests/
+```
+
+Key design decisions (fixed):
+
+* **D1 shared dispatch:** dispatch is implemented once in the simulator. Policies never dispatch;
+  they only reposition AVAILABLE vehicles, so any A0/A1 difference comes from positioning.
+* **D2 interface** (`environment/policy.py`): `initial_allocation(fleet_size, n_zones) -> list[int]`,
+  `reposition(StepObservation) -> list[RepositionOrder(vehicle_id, target_zone)]`.
+* **D4 no-recall:** TRAVELLING/SERVING vehicles cannot be redirected, recalled or dispatched; an order
+  for a non-AVAILABLE vehicle raises `InvalidOrderError`.
+* **D8 randomness:** `numpy.random.default_rng` over `SeedSequence(seed).spawn(...)`; stream 0 = demand.
+  The whole `[T, n_zones]` trace is pre-generated per seed, independent of policy actions.
+  `Simulator.oracle_demand_trace()` is the named oracle hook for a clairvoyant benchmark (Day 2).
+
+## 3. Zones, demand, travel
+
+* **Zones:** Aâ€“H (8). Default fleet 20. Vehicle = id, zone, status (`AVAILABLE`/`TRAVELLING`/`SERVING`),
+  home zone, step it becomes free.
+* **Demand:** `count[t,z] ~ Poisson(base_rate[z] Ã— multiplier[t,z])`. Shocks:
+  `SPIKE` (multiplier > 1), `COLLAPSE` (0 â‰¤ multiplier < 1), `RAMP` (linear `start_multiplier â†’ end_multiplier`
+  over `duration`, then `after="hold"` (default) keeps the end multiplier or `"revert"` returns to 1).
+  **Overlapping shocks multiply.** `expected_rate_matrix(config)` returns the true rates `[T, Z]`;
+  `DemandTrace` carries both counts and rates.
+* **Travel matrix:** 8Ã—8 integer steps (illustratively 1 step â‰ˆ 2 min), generated from a zone grid layout.
+  Symmetric by default (an asymmetric matrix is rejected unless `require_symmetric=False`). Validates
+  shape, zero diagonal, positive integer off-diagonals. Triangle-inequality violations raise a **warning**.
+
+## 4. Event order within step *t* (D5, identical for all policies)
+
+1. Demand for step *t* arrives (`arrival_step = t`, `deadline_step = t + max_wait`).
+2. Vehicles completing travel/service at *t* update status and location.
+3. Pending requests with `t > deadline_step` expire â†’ UNMET.
+4. Dispatch: match AVAILABLE vehicles to pending requests.
+5. Policy observes the state and issues repositioning orders for AVAILABLE vehicles
+   (those just dispatched are no longer AVAILABLE).
+6. History is recorded; clock advances to *t+1*.
+
+## 5. Dispatch rule (D6)
+
+Among all (available vehicle, pending request) pairs repeatedly pick the smallest travel time; ties break by
+(earlier request arrival, lower request id, lower vehicle id). One request per vehicle, one vehicle per request.
+A vehicle already in the zone has travel time 0. Dispatch is not deadline-aware (a request may be assigned a
+vehicle that arrives after its deadline; it is still SERVED, with a long response time).
+
+## 6. Definitions (D7)
+
+* **Response time** = (step the vehicle reaches the zone) âˆ’ arrival step (waiting + travel).
+* **Waiting time** = (assignment step) âˆ’ arrival step.
+* Service occupies the vehicle `service_duration` (default 3) steps after arrival; afterwards it is AVAILABLE at
+  the request's zone â€” there is no automatic return trip.
+* Each request ends **SERVED** (a vehicle was assigned within the horizon), **UNMET** (deadline expired), or
+  **PENDING** (still queued at the horizon). **`total = served + unmet + pending_at_end`** is asserted in code and tests.
+* `unmet_demand` = UNMET only; `unmet_including_pending` = UNMET + PENDING.
+  **A0-vs-A1 comparisons use `unmet_including_pending`.**
+
+## 7. A0 algorithm (`evaluation/baseline.py`)
+
+1. Largest-remainder apportionment of the fleet over the (normalised, validated) historical demand shares â†’
+   initial zone and **home zone** of each vehicle.
+2. `rebalance_mode="return_home"` (default): each AVAILABLE vehicle away from home is ordered home. Travel counts as units moved.
+   `rebalance_mode="none"`: no repositioning.
+3. Nothing else: no forecasting, ML, ACI, bidding or min-cost flow.
+
+*Why this is fair:* without return-home, A0's fleet would simply drift to wherever demand last occurred, making
+the baseline a strawman. With it, A0 is a sensible "restore the historical layout" policy, and both variants
+are reported.
+
+## 8. Metrics (`evaluation/metrics.py`)
+
+Primary: total requests, served, unmet (and incl. pending), average and 95th-percentile response time,
+units moved, zone-wise unmet. Secondary: service rate, unmet rate, utilization, zone-wise served, average
+waiting time, worst-zone unmet share.
+
+* **units moved** = dispatch trips with travel time > 0 + repositioning trips (zero-length trips are not counted).
+* **utilization** = vehicle-steps in SERVING or TRAVELLING Ã· (fleet Ã— horizon), state recorded at the end of each step.
+* **worst-zone unmet share** = max over zones of (unmet + pending)/requests (zones with no requests count as 0).
+* Undefined averages (e.g. response time with zero served requests) are `NaN` (`null` in JSON), never 0.
+* Helpers (unit-tested on synthetic numbers): `improvement_percent` (A0 = 0 â†’ 0 if A1 = 0, else âˆ’inf),
+  `adaptation_time` (steps until the smoothed series re-enters Â±10 % of its pre-shock level after leaving it;
+  `None` if never; 0 if it never left), `gap_closed` (NaN if A0 = clairvoyant), `paired_bootstrap_ci`.
+
+## 9. PettingZoo wrapper (`environment/pettingzoo_env.py`, D9)
+
+`MavryxParallelEnv` (ParallelEnv), 8 agents `zone_A â€¦ zone_H`.
+
+* **Action:** `Discrete(fleet_size + 1)` = desired number of units in the agent's own zone. Targets are normalised to sum
+  to the fleet size (largest remainder; all-zero â†’ uniform), then AVAILABLE vehicles from surplus zones are matched to
+  deficit zones by minimum travel time (ties: lower source zone, lower destination zone, lowest vehicle id).
+* **Observation:** `Box(float32, shape=(6,))` = `[own arrivals at this step, own pending, own idle units,
+  own units en route to zone, fleet-wide idle units, step/horizon]`.
+* **Reward:** minus the number of the zone's requests that expired this step. **Truncation** at the horizon for all
+  agents; never terminated. `reset(seed=s)` regenerates the trace from `s`.
+* Initial layout: A0 historical-share allocation. The core simulator does not import the wrapper.
+
+## 10. Install, run, test
+
+```bash
+pip install -r requirements.txt
+python main.py                                   # demo: seed 7, 20 ambulances, 200 steps, A0 return_home
+python main.py --policy a0_none --fleet-size 12 --horizon 300 --seed 3
+python main.py --shocks my_shocks.json           # or --no-shocks
+python calibrate.py --seeds 30                   # writes results/calibration.json
+python -m pytest -v
+```
+
+Outputs in `results/`: `simulation_history.csv`, `zone_metrics.csv`, `summary_metrics.json`, `demand_unmet.png`
+(and `calibration.json` from `calibrate.py`).
+
+## 11. Calibration results (A0 only, 30 seeds 0â€“29, `python calibrate.py --seeds 30`)
+
+Settings chosen (base rates Ã—2 of the first draft, `max_wait = 4`, `service_duration = 3`; total base rate
+2.64 requests/step): shocks = **SPIKE Ã—10 in zone E (steps 80â€“129)** and **RAMP 1â†’5 in zone C (steps 100â€“159, then
+held)**. The first draft (Ã—3 spike / Ã—2.5 ramp, `max_wait = 8`) raised A0 unmet demand to < 1 request per run, so the
+multipliers were increased and `max_wait` reduced until the shock effect was clearly visible.
+
+| Check | Result |
+|---|---|
+| No shock: pre-shock (steps 0â€“79) utilization | 0.545 (target 0.50â€“0.60) |
+| No shock: A0 unmet incl. pending (mean per run) | 0.0 of â‰ˆ531 requests |
+| Demo shocks: unmet before shock | 0.0 |
+| Demo shocks: unmet after shock start | 57.1 (59.1 incl. pending) of â‰ˆ852 requests â†’ **6.9 %** |
+| Fleet 100: unmet | 0.0 (utilization 0.08) |
+| Fleet 1: unmet | 792.9 of 851.8 â†’ **93.1 %** |
+
+**Harness check â€” `return_home` vs `none`** (30 paired seeds; *not* a result for the proposal):
+
+| metric | return_home | none | diff (rh âˆ’ none), 95 % bootstrap CI |
+|---|---|---|---|
+| unmet incl. pending | 59.07 | 57.47 | +1.60 [âˆ’0.37, +3.70] (not distinguishable from 0) |
+| units moved | 261.7 | 190.8 | +70.9 [+61.7, +80.6] |
+| utilization | 0.809 | 0.748 | â€” |
+
+So under this calibration the return-home rule costs ~71 extra trips per run and does not measurably reduce
+unmet demand. Note the average utilization in the shock phase is high (â‰ˆ0.8), which is the intended stress.
+
+Demo run (seed 7, `python main.py`): 894 requests, 824 served, 70 unmet, 0 pending, mean response 2.02,
+p95 response 5.0, 301 units moved (224 dispatch + 77 repositioning), utilization 0.861.
+
+## 12. Implemented vs planned
+
+| Item | Status |
+|---|---|
+| Travel matrix, Poisson demand + SPIKE/COLLAPSE/RAMP, seeded pre-generated traces | Implemented, tested |
+| Core simulator with shared dispatch, no-recall, D5 event order, oracle hook | Implemented, tested |
+| `AllocationPolicy` interface | Implemented |
+| A0 baseline (`return_home` / `none`) | Implemented, tested |
+| Metrics, `improvement_percent`, `adaptation_time`, `gap_closed`, paired bootstrap | Implemented, tested on synthetic data |
+| `run_episode`, `run_paired` (30-seed default), calibration, CLI runner, CSV/JSON/PNG | Implemented |
+| PettingZoo ParallelEnv wrapper | Implemented; `parallel_api_test` executed and passed |
+| Quantile forecaster, ACI calibration, Poisson fallback, reliability monitoring | **Planned (A1), placeholders only** |
+| Marginal-value bids, rolling-horizon OR-Tools min-cost-flow coordinator | **Planned (A1), placeholders only** |
+| Clairvoyant benchmark (`gap_closed` input) | **TODO Day 2** â€” hook exists, benchmark not written |
+| BOCPD, fairness constraints, NYC taxi data, web dashboard | Out of scope |
+
+## 13. A1 architecture (planned, not built)
+
+Per-zone quantile forecasts of arrivals â†’ ACI-adjusted prediction intervals â†’ reliability monitor that falls back to
+a Poisson forecaster when calibration degrades â†’ each zone computes marginal-value bids for extra units â†’ a coordinator
+solves a rolling-horizon min-cost flow (OR-Tools) over AVAILABLE vehicles and emits `RepositionOrder`s. A1 only implements
+`AllocationPolicy`; it plugs into the same simulator and dispatch rule as A0.
+
+## 14. Known limitations
+
+* **No A1 numbers.** The A0 rebalance comparison is a harness check only.
+* Travel times and rates are illustrative, not calibrated to a real city.
+* Dispatch ignores deadlines (a far vehicle may be sent to a request that will be late); this is shared by all policies.
+* SERVED means "assigned within the horizon"; a service finishing after the horizon is still counted served.
+* Utilization counts repositioning travel as busy time.
+* `units_moved` treats all trips equally regardless of travel length.
+* With a single seed the metrics are noisy; use `run_paired` with â‰¥ 30 seeds for any comparison.
+* `triangle_violations` is O(nÂ³) (fine for 8 zones).
+* The PettingZoo wrapper accesses a private simulator field (`_step_expired`) for the reward.
+* Clairvoyant benchmark: **TODO (Day 2)**.
+

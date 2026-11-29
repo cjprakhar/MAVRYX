@@ -1,0 +1,115 @@
+{
+  "n_seeds": 30,
+  "shock_start": 80,
+  "fleet_size": 20,
+  "max_wait": 4,
+  "service_duration": 3,
+  "base_rates": [
+    0.4,
+    0.24,
+    0.36,
+    0.3,
+    0.5,
+    0.24,
+    0.36,
+    0.24
+  ],
+  "shocks": [
+    {
+      "kind": "SPIKE",
+      "zones": [
+        4
+      ],
+      "start": 80,
+      "duration": 50,
+      "multiplier": 10.0
+    },
+    {
+      "kind": "RAMP",
+      "zones": [
+        2
+      ],
+      "start": 100,
+      "duration": 60,
+      "start_multiplier": 1.0,
+      "end_multiplier": 5.0,
+      "after": "hold"
+    }
+  ],
+  "no_shock": {
+    "pre_shock_utilization": 0.5445416666666667,
+    "pre_shock_unmet": 0.0,
+    "post_shock_unmet": 0.0,
+    "post_shock_requests": 316.43333333333334,
+    "unmet_including_pending": 0.0,
+    "total_requests": 531.4,
+    "unmet_rate": 0.0
+  },
+  "demo_shocks": {
+    "pre_shock_utilization": 0.5445416666666667,
+    "pre_shock_unmet": 0.0,
+    "post_shock_unmet": 57.06666666666667,
+    "post_shock_requests": 636.8333333333334,
+    "unmet_including_pending": 59.06666666666667,
+    "total_requests": 851.8,
+    "unmet_rate": 0.06934335133442907
+  },
+  "huge_fleet_100": {
+    "pre_shock_utilization": 0.0795125,
+    "pre_shock_unmet": 0.0,
+    "post_shock_unmet": 0.0,
+    "post_shock_requests": 636.8333333333334,
+    "unmet_including_pending": 0.0,
+    "total_requests": 851.8,
+    "unmet_rate": 0.0
+  },
+  "fleet_1": {
+    "pre_shock_utilization": 0.9979166666666668,
+    "pre_shock_unmet": 178.63333333333333,
+    "post_shock_unmet": 595.2666666666667,
+    "post_shock_requests": 636.8333333333334,
+    "unmet_including_pending": 792.9333333333333,
+    "total_requests": 851.8,
+    "unmet_rate": 0.9308914455662518
+  },
+  "rebalance_modes_mean": {
+    "A0[none]": {
+      "unmet_including_pending": 57.46666666666667,
+      "avg_response_time": 1.709304723010432,
+      "units_moved": 190.8,
+      "vehicle_utilization": 0.7481083333333333
+    },
+    "A0[return_home]": {
+      "unmet_including_pending": 59.06666666666667,
+      "avg_response_time": 1.803824143112874,
+      "units_moved": 261.6666666666667,
+      "vehicle_utilization": 0.8091416666666666
+    }
+  },
+  "rebalance_return_home_minus_none": [
+    {
+      "policy_a": "A0[return_home]",
+      "policy_b": "A0[none]",
+      "metric": "unmet_including_pending",
+      "n_seeds": 30,
+      "mean_a": 59.06666666666667,
+      "mean_b": 57.46666666666667,
+      "mean_diff_a_minus_b": 1.6,
+      "ci_lo": -0.36666666666666664,
+      "ci_hi": 3.7,
+      "improvement_percent_b_vs_a": 2.7088036117381513
+    },
+    {
+      "policy_a": "A0[return_home]",
+      "policy_b": "A0[none]",
+      "metric": "units_moved",
+      "n_seeds": 30,
+      "mean_a": 261.6666666666667,
+      "mean_b": 190.8,
+      "mean_diff_a_minus_b": 70.86666666666666,
+      "ci_lo": 61.666666666666664,
+      "ci_hi": 80.56666666666666,
+      "improvement_percent_b_vs_a": null
+    }
+  ]
+}

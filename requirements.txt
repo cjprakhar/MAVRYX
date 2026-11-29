@@ -1,0 +1,9 @@
+﻿numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pytest>=8.0
+gymnasium>=1.0
+pettingzoo>=1.24
+# optional (checked for Day 2, unused today):
+ortools>=9.9
+
