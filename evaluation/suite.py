@@ -32,6 +32,15 @@ def _ensure_registry() -> None:
         import evaluation.policies_registry  # noqa: F401  (populates POLICY_FACTORIES)
 
 
+def make_policy(name: str):
+    """Registry name -> policy.  Names of the form ``Nominal(w=10,mc=0.03,H=6)`` are parsed."""
+    _ensure_registry()
+    if name in POLICY_FACTORIES:
+        return POLICY_FACTORIES[name]()
+    from evaluation.policies_registry import parse_parametrised
+    return parse_parametrised(name)
+
+
 def adaptation_columns(history: pd.DataFrame, shock_starts: Sequence[int]) -> dict:
     out = {}
     unmet = history["unmet_new"].to_numpy(dtype=float)
@@ -54,7 +63,7 @@ def run_cell(args) -> list[dict]:
     starts = sorted({s.start for s in scenario.demand.shocks})
     rows = []
     for pn in policy_names:
-        pol = POLICY_FACTORIES[pn]()
+        pol = make_policy(pn)
         rec = run_episode(pol, scenario, seed, trace=trace)
         assert rec.trace.fingerprint() == fp
         row = {"scenario": scenario.name, "policy": pn, "seed": seed}

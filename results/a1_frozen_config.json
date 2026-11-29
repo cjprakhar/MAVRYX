@@ -1,0 +1,49 @@
+{
+  "frozen_on": "TUNING scenario, tuning seeds 1000-1029 ONLY (no evaluation seed and no held-out scenario was used)",
+  "A1": {
+    "use_quantiles": true,
+    "use_aci": true,
+    "use_reliability": true,
+    "horizon": 6,
+    "gamma": 0.05,
+    "alpha_target": 0.2,
+    "train_window": 120,
+    "retrain_every": 20,
+    "min_train": 40,
+    "quantile_levels": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "nominal_window": 20,
+    "ewma_span": 12.0,
+    "monitor_window": 30,
+    "move_cost": 0.5,
+    "cost_scale": 10000
+  },
+  "NominalPlanner": {
+    "window": 20,
+    "move_cost": 0.25,
+    "horizon": 6
+  },
+  "Oracle": {
+    "move_cost": 0.1,
+    "horizon": 6
+  },
+  "GreedyDemand": {
+    "window": 10,
+    "note": "not tuned"
+  },
+  "tuning_log": {
+    "stage1 (A1, mc x H, tuning seeds)": "mc 0.1/0.25/0.5/0.8/1.2 x H 4/6/8: unmet 22.3 -> 20.4; plateau for mc>=0.5; at mc>=0.8 A1 never repositions (moves = dispatch trips only, identical to A0_none)",
+    "stage2 (gamma)": "0.005/0.02/0.05/0.1: unmet 20.37-20.50, differences within noise; 0.05 closest to coverage target (0.804)",
+    "stage3 (train window x retrain)": "80/120/200 x 10/20: unmet 20.37-20.53, within noise; simplest plateau choice 120/20",
+    "A0 on same seeds": 22.93,
+    "A0_none": 20.47,
+    "NominalPlanner": "20.30 (w=20, mc=0.25)",
+    "Oracle": "~15.0-16.4"
+  },
+  "caveat": "All tuned settings sit on a plateau; the tuning surface is flat above move cost 0.5."
+}

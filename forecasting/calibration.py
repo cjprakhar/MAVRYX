@@ -24,6 +24,10 @@ forecast ``u`` is exactly uniform, and "inside the central (1-alpha) interval" m
 
 How the adjusted level modifies the forecast
 --------------------------------------------
+The ACI state ``alpha_t`` is unbounded below (floor -1) as in the original ACI, so a badly stale model
+accumulates "debt" and keeps intervals maximal until errors average to ``alpha_target``.  The forecast
+itself uses ``alpha_eff = max(alpha_t, 0)`` (``s <= 1.25``: the widest re-spread the discrete pmf can
+express) and the REPORTED coverage is that of ``alpha_eff``, i.e. of the distribution actually used.
 Let ``s = (1 - alpha_t) / (1 - alpha_target)``.  The calibrated quantile function is
 ``Q_cal(p) = Q_base(clip(0.5 + (p - 0.5) * s, 0, 1))``: the central ``1-alpha_target`` interval of the
 calibrated forecast equals the central ``1-alpha_t`` interval of the base forecast.  ``alpha_t <
@@ -51,7 +55,7 @@ from collections import deque
 
 import numpy as np
 
-ALPHA_MIN, ALPHA_MAX = 0.01, 0.99
+ALPHA_MIN, ALPHA_MAX = -1.0, 0.99   # alpha <= 0 -> interval is the whole support; negative = ACI 'debt'
 
 
 def pit_value(pmf: np.ndarray, y: int, rng: np.random.Generator) -> float:
@@ -92,9 +96,10 @@ class ACIState:
         a = self.alpha if alpha is None else alpha
         return a / 2.0 <= u <= 1.0 - a / 2.0
 
-    def update(self, u: float) -> bool:
-        """Score outcome ``u`` against the CURRENT alpha, then update alpha. Returns covered?"""
-        cov = self.covered(u)
+    def update(self, u: float, alpha_used: float | None = None) -> bool:
+        """Score outcome ``u`` against ``alpha_used`` (the level the forecast was ISSUED with; the
+        current alpha if omitted), then update the current alpha. Returns covered?"""
+        cov = self.covered(u, alpha_used)
         err = 0.0 if cov else 1.0
         self.alpha = float(np.clip(self.alpha + self.gamma * (self.alpha_target - err),
                                    ALPHA_MIN, ALPHA_MAX))
