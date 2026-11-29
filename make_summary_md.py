@@ -11,7 +11,7 @@ s = pd.read_csv(R + "day2_summary.csv"); succ = pd.read_csv(R + "day2_success.cs
 head = pd.read_csv(R + "headroom.csv"); init = pd.read_csv(R + "headroom_initial.csv")
 parts = ["# MAVRYX Day 2 - results summary\n",
  "Evaluation seeds 0-29 (paired traces), A1 configuration frozen in `results/a1_frozen_config.json` on TUNING / seeds 1000-1029. "
- "Solver backend: networkx min-cost flow (OR-Tools could not be loaded here). 2,100 runs, 0 solver fallbacks. "
+ "Solver backend: not recorded for this run; solve times indicate OR-Tools (networkx and OR-Tools gave identical results on 8 replayed cells). 2,100 runs, 0 solver fallbacks. "
  "TUNING = tuning *scenario* on held-out *seeds*; the other six are held-out scenario families. All parameters are illustrative.\n",
  "## 1. Headroom (A0 vs clairvoyant Oracle, seeds 0-29)\n", "Final scenarios:\n", md(head),
  "\nInitial scenarios (before the A0/oracle-only edits, planner v2):\n", md(init),

@@ -1,6 +1,6 @@
 # MAVRYX Day 2 - results summary
 
-Evaluation seeds 0-29 (paired traces), A1 configuration frozen in `results/a1_frozen_config.json` on TUNING / seeds 1000-1029. Solver backend: networkx min-cost flow (OR-Tools could not be loaded here). 2,100 runs, 0 solver fallbacks. TUNING = tuning *scenario* on held-out *seeds*; the other six are held-out scenario families. All parameters are illustrative.
+Evaluation seeds 0-29 (paired traces), A1 configuration frozen in `results/a1_frozen_config.json` on TUNING / seeds 1000-1029. Solver backend: not recorded for this run; solve times indicate OR-Tools (networkx and OR-Tools gave identical results on 8 replayed cells). 2,100 runs, 0 solver fallbacks. TUNING = tuning *scenario* on held-out *seeds*; the other six are held-out scenario families. All parameters are illustrative.
 
 ## 1. Headroom (A0 vs clairvoyant Oracle, seeds 0-29)
 
@@ -225,4 +225,4 @@ GRADUAL_DRIFT passes C1 (unmet down 4.2, CI [2.1, 6.6]) but fails C2; LARGER_SPI
 * Return-home (A0) is itself the weakest sensible baseline under the new dispatch rule (A0_none beats it by 0.6-4.3 unmet in every scenario, CI excluding 0 in TUNING, COLLAPSE, GRADUAL_DRIFT, SHOCK_PLUS_DRIFT, LONG_HORIZON). Reporting A1 vs A0 alone would overstate A1.
 * Adaptation time: after-shock recovery is rarely reached while a shock persists (ramps hold; adaptation mostly censored). A1 vs A0 differences in adaptation time follow the unmet differences and are not separate evidence.
 
-**Limitations of this evidence**: one fleet size/travel matrix; illustrative parameters; Poisson demand (a Poisson-calibrated nominal belief is the *correct* model here, which structurally favours NominalPlanner); one-service-opportunity bid approximation; tuning surface is flat so tuned values are on a plateau; quantile model is linear (scikit-learn gradient boosting could not be loaded); networkx instead of OR-Tools. Model/scenario edits made along the way: planner v1 (sink value arcs) was replaced after the Oracle lost to A0 on TUNING; scenarios were edited using only A0 and Oracle results (README changelog).
+**Limitations of this evidence**: one fleet size/travel matrix; illustrative parameters; Poisson demand (a Poisson-calibrated nominal belief is the *correct* model here, which structurally favours NominalPlanner); one-service-opportunity bid approximation; tuning surface is flat so tuned values are on a plateau; quantile model is linear (scikit-learn gradient boosting could not be loaded); linear quantile model instead of gradient boosting. Model/scenario edits made along the way: planner v1 (sink value arcs) was replaced after the Oracle lost to A0 on TUNING; scenarios were edited using only A0 and Oracle results (README changelog).

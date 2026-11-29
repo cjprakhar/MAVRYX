@@ -53,7 +53,7 @@ class PlannerPolicy:
     def episode_stats(self) -> dict:
         c = self.coordinator
         st = np.asarray(c.solve_times) if c.solve_times else np.zeros(1)
-        out = {"n_solves": c.n_solves, "solver_fallbacks": c.n_fallbacks,
+        out = {"solver_backend": c.backend, "n_solves": c.n_solves, "solver_fallbacks": c.n_fallbacks,
                "solve_time_mean": float(st.mean()), "solve_time_max": float(st.max())}
         if hasattr(self.belief, "episode_stats"):
             out.update(self.belief.episode_stats())

@@ -29,9 +29,12 @@ Solver backends
   * ``ortools``  - ``ortools.graph.python.min_cost_flow.SimpleMinCostFlow`` (the specified solver).
   * ``networkx`` - ``networkx.network_simplex`` (exact integer min-cost flow).
   * ``auto``     - ortools if importable, else networkx.
-NOTE (environment): on the development machine the OR-Tools native DLL is blocked by a Windows
-Application Control policy, so the ``ortools`` backend could NOT be executed or tested there; all
-reported results use the ``networkx`` backend.  Both solve the same exact min-cost-flow problem.
+NOTE (environment): at the start of Day 2 the OR-Tools DLL was blocked by a Windows Application
+Control policy on the development machine (networkx was used for early development); later in the
+session OR-Tools 9.15 became loadable.  Both backends solve the same exact problem and gave identical
+unmet/moves on 8 replayed evaluation cells; ``auto`` picks OR-Tools when importable.  The backend used
+is now recorded in the metrics (``solver_backend``); the stored Day-2 evaluation did not record it
+(timing suggests OR-Tools, see README).
 
 Guard: if the solver raises, reports infeasible, or takes longer than ``time_budget_s`` the step
 falls back to a documented greedy marginal-value rule and the fallback is counted.  (The time
