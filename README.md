@@ -3,9 +3,8 @@
 Theme 4, Problem 7 (splitting a shared resource when demand keeps changing).
 Scenario: flood/emergency response â€” repositioning a finite ambulance fleet across 8 zones.
 
-> **Status (Day 1, 28 Nov 2026): simulation foundation + A0 baseline only.
-> A1 (the proposed method) is NOT implemented, and NO A1 results exist.**
-> Every number in this README comes from A0 runs.
+> **Status (Day 2, 29 Nov 2026): Stages A-D complete (Stage E not done). A1 is implemented and evaluated; see section 15 and `results/day2_summary.md`.
+> Sections 1-14 describe Day 1 and are partly superseded (dispatch rule, calibration numbers, A1 'planned') - section 15 is authoritative.**
 
 ## 1. Objective and problem statement
 
@@ -202,3 +201,50 @@ solves a rolling-horizon min-cost flow (OR-Tools) over AVAILABLE vehicles and em
 * The PettingZoo wrapper accesses a private simulator field (`_step_expired`) for the reward.
 * Clairvoyant benchmark: **TODO (Day 2)**.
 
+
+
+## 15. Day 2 (29 Nov 2026) - A1, coordinator, evaluation
+
+### What changed / implemented vs planned
+| Item | Status |
+|---|---|
+| `dispatch_feasible_only` (default True; False = Day-1 behaviour), tests for both | Implemented. **Supersedes section 5**: dispatch is now deadline-aware. A0 numbers in section 11 are Day-1; Day-2 A0 calibration (30 seeds, demo shocks): unmet 72.7 incl. pending (8.5%), no-shock 0.2, fleet 100: 0.0, fleet 1: 792.4 (93%); return_home vs none: 72.7 vs 69.6 (diff +3.07, CI [+0.30, +5.90], return-home is slightly *worse*), units moved 257 vs 167. |
+| Public `Simulator.expired_last_step()` (PettingZoo wrapper no longer reads `_step_expired`) | Implemented |
+| `StepObservation` gained observable `pending_deadlines`, `service_duration`, `max_wait` (no future demand) | Implemented |
+| `evaluation/scenarios.py`: TUNING + 6 held-out families, seed split (tuning 1000-1029, eval 0-29) | Implemented |
+| Belief interface (`forecasting/belief.py`): OracleBelief, NominalBelief; leak-guard tests | Implemented |
+| Coordinator (`optimization/coordinator.py`): time-expanded min-cost flow, no-recall, greedy fallback + counters, approximate prices | Implemented. **Backend: `networkx.network_simplex`** (exact). The `ortools` `SimpleMinCostFlow` backend is written but **could not be run or tested**: Windows Application Control blocks the OR-Tools DLL (test skipped). Prices are approximate, not duals. |
+| Quantile forecaster | Implemented as a **pure-NumPy pooled linear quantile regression (IRLS)**, not scikit-learn (its native extension is blocked here). |
+| Poisson EWMA fallback, ACI (per zone x horizon, randomized-PIT coverage), reliability monitor, bids, ZoneAgent, CalibratedQuantileBelief, A1Policy with flags | Implemented |
+| NominalPlanner, GreedyDemand, Oracle, ablations (A1_noACI, A1_horizon1, + noReliability, noQuantiles) | Implemented |
+| Stage E side-by-side replay | **Not done** |
+| BOCPD, fairness, real data, web dashboard | Out of scope |
+
+### Design notes that matter
+* **Planner v1 -> v2.** v1 gave each unit one exit arc to the sink valued with an S-step demand window; overlapping windows counted requests up to 3x, and the clairvoyant Oracle was *worse* than A0 on TUNING (-6%). v2 uses *service arcs* `(z,k)->(z,k+S)` valued with that step's demand `P(D>u)`; a unit that serves is busy S steps and then re-enters the flow. This deviates from the "value arcs to a sink" sketch.
+* ACI state is unbounded below (standard ACI); the forecast uses `max(alpha,0)` and reported coverage is for the distribution actually used.
+* Success criterion (predefined, `evaluation/day2_report.py`): C1 unmet CI excludes 0 AND C2 faster adaptation after first shock (censored).
+
+### Scenario edit log (A0 / Oracle evidence only; sweeps on tuning seeds 1000-1009)
+* **TUNING** - SPIKE E x10 -> x6; RAMP C end multiplier 5 -> 3. At x10/x5 the fleet was saturated (~16.5 of 20 units serving, 0.5 idle): oracle headroom 12% (and 6% of A0 unmet gap in the first draft).  At x6/x3 oracle headroom is 33% (A0 24.0 vs oracle 16.1 unmet on tuning seeds 1000-1009).
+* **LARGER_SPIKE** - SPIKE D x14 -> x12. x14 saturated the fleet (headroom 17%); x12 gives ~20% headroom with A0 unmet ~40/run, still 2x the TUNING spike intensity.
+* **MULTI_ZONE_SIMULTANEOUS** - SPIKE B,F,G x6 -> x4. x6 had 6.3% headroom (< 10%, saturated); x4 gives ~26% headroom, A0 unmet ~19/run.
+* **COLLAPSE** - added SPIKE x3.5 on the non-collapsed zones B,D,F,G,H during the collapse. Pure collapse (A,C,E x0.1) left A0 with 0.2 unmet/run: no scarcity, nothing to demonstrate (percent headroom meaningless).  Demand now *relocates*: x3.5 gives A0 ~15 unmet/run, ~42% headroom.
+* **GRADUAL_DRIFT** - RAMP H 1->6 became 1->10; added RAMP F 1->6; E ramp down to 0.3 kept. A0 unmet was 2.3/run (trivial).  Stronger drift gives A0 ~45/run, ~28% headroom.
+* **SHOCK_PLUS_DRIFT / LONG_HORIZON_REPEATED** - unchanged. Already had 50% / 32% headroom and 20-50 A0 unmet per run.
+
+Initial vs final headroom tables: `results/headroom_initial.csv`, `results/headroom.csv` (final: 21-50% headroom, A0 unmet 13-51 per run).
+
+### Results summary (seeds 0-29; full tables in `results/day2_summary.md`)
+A1 passes the predefined criterion in **2/7** scenarios (TUNING, SHOCK_PLUS_DRIFT); fails in LARGER_SPIKE, MULTI_ZONE_SIMULTANEOUS, COLLAPSE, GRADUAL_DRIFT (C1 ok, C2 fails), LONG_HORIZON_REPEATED. A1 is **not** distinguishable from A0_none (no-return) in most scenarios, and the simpler NominalPlanner is nominally better than A1 in all 7. The gains over A0 are mostly from not returning home. ACI keeps coverage at 0.80-0.82 (target 0.80) but this did not reduce unmet demand. 0 solver fallbacks in 2,100 runs; mean solve time ~1-4 ms. Tuning (TUNING, seeds 1000-1029) log: `results/a1_frozen_config.json`.
+
+### How to run
+```bash
+python -m pytest -v                  # 116 tests (1 skipped-if-no-OR-Tools test counts as skipped)
+python headroom.py                   # Stage A5 headroom table (A0 vs Oracle)
+python stage_b.py                    # Stage B: NominalPlanner vs A0 on TUNING, tuning seeds
+python run_day2.py eval              # Stage D: all scenarios x policies x seeds 0-29 (~15 min, 6 workers)
+python run_day2.py report            # summary CSVs
+python run_day2.py figures           # figures in results/
+python make_summary_md.py            # results/day2_summary.md
+```
