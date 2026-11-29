@@ -77,6 +77,14 @@ class OraclePolicy(PlannerPolicy):
         self.belief.bind(trace)
 
 
+class CurrentRateOraclePolicy(OraclePolicy):
+    """DIAGNOSTIC: perfect instantaneous detection (true current rate), no foresight."""
+
+    def __init__(self, coordinator_cfg: CoordinatorConfig | None = None, name: str = "CurrentRateOracle", **kw):
+        from forecasting.belief import CurrentRateOracleBelief
+        PlannerPolicy.__init__(self, CurrentRateOracleBelief(), coordinator_cfg, name, **kw)
+
+
 class NominalPlannerPolicy(PlannerPolicy):
     """Stage B / A1-lite: coordinator + Poisson(sliding-window rate) beliefs."""
 

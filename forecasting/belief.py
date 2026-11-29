@@ -101,3 +101,32 @@ class NominalBelief:
         rates = self.rates(obs)
         base = np.stack([poisson_pmf(r, K_MAX) for r in rates])          # [Z, K+1]
         return np.repeat(base[:, None, :], n_steps, axis=1)
+
+
+class CurrentRateOracleBelief:
+    """DIAGNOSTIC ONLY (Day 3): knows the TRUE current rate (zero detection delay) but has no foresight.
+
+    pmf for every future step = Poisson(true rate at the current step t).  Upper bound on what perfect,
+    instantaneous change detection could deliver without anticipating the shock.  Uses the oracle trace
+    (explicit ``bind``), so it is not a deployable policy.
+    """
+    name = "current_rate_oracle"
+
+    def __init__(self) -> None:
+        self._trace: DemandTrace | None = None
+
+    def bind(self, trace: DemandTrace) -> None:
+        self._trace = trace
+
+    def reset(self, n_zones: int) -> None:
+        pass
+
+    def update(self, obs: StepObservation) -> None:
+        pass
+
+    def step_pmfs(self, obs: StepObservation, n_steps: int) -> np.ndarray:
+        if self._trace is None:
+            raise RuntimeError("needs bind(trace)")
+        t = min(obs.step, self._trace.rates.shape[0] - 1)
+        base = np.stack([poisson_pmf(max(float(r), 0.0), K_MAX) for r in self._trace.rates[t]])
+        return np.repeat(base[:, None, :], n_steps, axis=1)

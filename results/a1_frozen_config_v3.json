@@ -1,0 +1,51 @@
+{
+  "frozen_on": "TUNING scenario, tuning seeds 1000-1029 ONLY, before any evaluation seed was run with *_cd policies",
+  "base_A1": "identical to results/a1_frozen_config.json (v1, unchanged); no v2 file was created because no A1 hyperparameter was changed in Stage 2",
+  "A1": {
+    "use_quantiles": true,
+    "use_aci": true,
+    "use_reliability": true,
+    "horizon": 6,
+    "gamma": 0.05,
+    "alpha_target": 0.2,
+    "train_window": 120,
+    "retrain_every": 20,
+    "min_train": 40,
+    "quantile_levels": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "nominal_window": 20,
+    "ewma_span": 12.0,
+    "monitor_window": 30,
+    "move_cost": 0.5,
+    "cost_scale": 10000
+  },
+  "NominalPlanner": {
+    "window": 20,
+    "move_cost": 0.25,
+    "horizon": 6
+  },
+  "change_detector": {
+    "type": "Poisson CUSUM (one-sided, surge only)",
+    "h": 8.0,
+    "ratio_up": 3.0,
+    "baseline_span": 40.0,
+    "min_rate": 0.3,
+    "warmup": 20,
+    "hold": 20,
+    "fast_window": 5,
+    "move_cost_factor": 1.0,
+    "detect_down": false
+  },
+  "tuning_log": {
+    "synthetic ARL check (not on sim)": "up-only ratio 3, h=8: ~0.9 false alarms/200 steps over 8 zones, median delay 2 on a x6 jump; ratio 2/h=4 gave 19 false alarms/200 steps (rejected); down-detection too noisy/slow at these rates (disabled)",
+    "stage a (h x hold, TUNING scenario, tuning seeds)": "unmet A1cd 20.20-20.40 vs A1 20.37; Nomcd 20.33-20.90 vs Nominal 20.30: all within noise; delay 2.2-2.9 steps, false alarms 0.03-0.32 per 100 steps (h=12 .. h=6)",
+    "stage b (move_cost_factor 0.5/0.25/0.1/0)": "lowering the penalty during an alert did NOT help: A1cd 20.43/20.80/20.43/21.37, Nomcd 20.53/20.47/20.83/20.87 -> factor 1.0 kept",
+    "selection": "h=8 (delay 2.2 steps, FA 0.15/100 steps), hold=20, factor 1.0: chosen for low delay + low false alarms and no harm, NOT for a measurable unmet gain (none was found)",
+    "diagnostic": "CurrentRateOracle (true current rate, zero delay, no foresight) reached 19.90 vs A0_none 20.47 vs Oracle 14.97 on tuning seeds: perfect detection recovers ~10% of the Oracle gap"
+  }
+}

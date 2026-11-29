@@ -45,6 +45,9 @@ def parse_parametrised(name: str):
             return _frozen_a1(name, cd=cd, cfg_file=kw.get("cfg", "a1_frozen_config.json"))
         return NominalPlannerPolicy(window=20, coordinator_cfg=CoordinatorConfig(horizon=6, move_cost=0.25),
                                     name=name, cd=cd)
+    if kind == "CROracle":
+        from agents.planner_policy import CurrentRateOraclePolicy
+        return CurrentRateOraclePolicy(CoordinatorConfig(horizon=6, move_cost=float(kw.get("mc", 0.25))), name=name)
     if kind == "OracleP":
         return OraclePolicy(coordinator_cfg=cfg, name=name)
     raise KeyError(f"unknown policy kind {kind!r}")
@@ -71,3 +74,19 @@ register_policy("A1_noACI", lambda: _frozen_a1("A1_noACI", use_aci=False))
 register_policy("A1_horizon1", lambda: _frozen_a1("A1_horizon1", horizon=1))
 register_policy("A1_noReliability", lambda: _frozen_a1("A1_noReliability", use_reliability=False))
 register_policy("A1_noQuantiles", lambda: _frozen_a1("A1_noQuantiles", use_quantiles=False))
+
+
+# ---- Day 3: change-detection variants, frozen in results/a1_frozen_config_v3.json ----
+def _cd_cfg():
+    import json
+    from pathlib import Path
+    from forecasting.change_detection import CDConfig
+    f = json.loads((Path(__file__).resolve().parent.parent / "results" / "a1_frozen_config_v3.json").read_text())["change_detector"]
+    return CDConfig(h=f["h"], ratio_up=f["ratio_up"], baseline_span=f["baseline_span"], min_rate=f["min_rate"],
+                    warmup=f["warmup"], hold=f["hold"], fast_window=f["fast_window"],
+                    move_cost_factor=f["move_cost_factor"], detect_down=f["detect_down"])
+
+
+register_policy("A1_cd", lambda: _frozen_a1("A1_cd", cd=_cd_cfg()))
+register_policy("Nominal_cd", lambda: NominalPlannerPolicy(
+    window=20, coordinator_cfg=CoordinatorConfig(horizon=6, move_cost=0.25), name="Nominal_cd", cd=_cd_cfg()))
