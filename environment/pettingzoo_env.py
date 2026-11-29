@@ -167,7 +167,7 @@ class MavryxParallelEnv(ParallelEnv):
         obs0 = self.sim.observation()
         orders = targets_to_orders(targets, obs0.vehicles, self.sim.config.travel, self.fleet_size)
         self.sim.end_step(orders)
-        expired = self.sim._step_expired.copy()
+        expired = self.sim.expired_last_step()
         done = self.sim.done
         if not done:
             self.sim.begin_step()

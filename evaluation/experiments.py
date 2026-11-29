@@ -88,8 +88,14 @@ def run_episode(policy: AllocationPolicy, scenario: Scenario, seed: int,
                 trace: DemandTrace | None = None) -> EpisodeRecord:
     """Run one episode. ``trace`` may be supplied so several policies share it."""
     trace = trace if trace is not None else make_trace(scenario, seed)
-    result = Simulator(scenario.sim, trace).run(policy)
-    return EpisodeRecord(policy.name, seed, compute_metrics(result), result, trace)
+    sim = Simulator(scenario.sim, trace)
+    if hasattr(policy, "bind_oracle"):          # the ONLY path that hands future demand to a policy
+        policy.bind_oracle(sim.oracle_demand_trace())
+    result = sim.run(policy)
+    metrics = compute_metrics(result)
+    if hasattr(policy, "episode_stats"):        # solver stats etc. (planner policies)
+        metrics.update(policy.episode_stats())
+    return EpisodeRecord(policy.name, seed, metrics, result, trace)
 
 
 @dataclass

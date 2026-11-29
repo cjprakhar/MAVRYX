@@ -1,4 +1,4 @@
-﻿"""Tests 9-12, 14-17, 19: simulator behaviour, dispatch fairness, A0, sanity."""
+"""Tests 9-12, 14-17, 19: simulator behaviour, dispatch fairness, A0, sanity."""
 import numpy as np
 import pytest
 
@@ -167,7 +167,7 @@ def test_return_home_vs_none():
     out = {}
     for mode in ("return_home", "none"):
         pol = one_hot_policy([0, 1], mode)
-        sim = make_sim(trace, fleet=2)
+        sim = make_sim(trace, fleet=2, max_wait=10)   # feasible under dispatch_feasible_only
         res = sim.run(pol)
         served = res.requests[0]
         v = sim.vehicles[served.vehicle_id]
@@ -180,8 +180,8 @@ def test_return_home_vs_none():
 
 def test_return_home_counts_toward_units_moved():
     trace = scripted_trace(40, {(0, 6): 1})
-    m_home = compute_metrics(make_sim(trace, fleet=2).run(one_hot_policy([0, 1], "return_home")))
-    m_none = compute_metrics(make_sim(trace, fleet=2).run(one_hot_policy([0, 1], "none")))
+    m_home = compute_metrics(make_sim(trace, fleet=2, max_wait=10).run(one_hot_policy([0, 1], "return_home")))
+    m_none = compute_metrics(make_sim(trace, fleet=2, max_wait=10).run(one_hot_policy([0, 1], "none")))
     assert m_home["units_moved"] == m_none["units_moved"] + 1
     assert m_home["reposition_trips"] == 1 and m_none["reposition_trips"] == 0
 

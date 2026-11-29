@@ -1,4 +1,4 @@
-﻿"""Core discrete-time emergency-response simulator.
+"""Core discrete-time emergency-response simulator.
 
 Dispatch (nearest AVAILABLE vehicle, deterministic tie-breaks) lives **here**
 and is shared by every policy (D1).  Policies only reposition AVAILABLE vehicles.
@@ -88,6 +88,10 @@ class SimConfig:
     max_wait: int = 4                 # deadline_step = arrival_step + max_wait
     service_duration: int = 3         # steps on scene (deterministic, >= 1)
     travel: TravelMatrix = field(default_factory=TravelMatrix)
+    # Day-2 rule shared by ALL policies: when True a vehicle is assigned to a request only if it
+    # can reach the zone by the request's deadline (t + travel <= deadline_step); otherwise the
+    # request waits for a nearer vehicle or expires.  False reproduces the Day-1 behaviour.
+    dispatch_feasible_only: bool = True
 
     def __post_init__(self) -> None:
         if self.fleet_size < 1:
@@ -170,6 +174,12 @@ class Simulator:
         self._step_dispatches: list[tuple[int, int, int]] = []   # (vehicle, request, travel)
         self._last_step = -1
 
+    def expired_last_step(self) -> np.ndarray:
+        """Public accessor: per-zone requests that expired (became UNMET) in the step most
+        recently processed by :meth:`begin_step`.  Returns a copy, shape ``[n_zones]``.
+        (Replaces the PettingZoo wrapper's use of the private ``_step_expired`` field.)"""
+        return self._step_expired.copy()
+
     @property
     def done(self) -> bool:
         return self.t >= self.horizon
@@ -222,7 +232,10 @@ class Simulator:
         tm = self.config.travel
         avail = [v for v in self.vehicles if v.status is VehicleStatus.AVAILABLE]
         while avail and self.pending:
-            _, v, r = self._best_pair(avail, tm)
+            best = self._best_pair(avail, tm, t)
+            if best is None:        # no feasible (vehicle, request) pair remains
+                break
+            _, v, r = best
             d = tm.travel_time(v.zone, r.zone)
             r.state = RequestState.SERVED
             r.assigned_step = t
@@ -241,11 +254,15 @@ class Simulator:
             avail.remove(v)
             self.pending.remove(r)
 
-    def _best_pair(self, avail: list[Vehicle], tm: TravelMatrix):
+    def _best_pair(self, avail: list[Vehicle], tm: TravelMatrix, t: int):
         best = None
+        feasible_only = self.config.dispatch_feasible_only
         for v in avail:
             for r in self.pending:
-                key = (tm.travel_time(v.zone, r.zone), r.arrival_step, r.request_id, v.vehicle_id)
+                d = tm.travel_time(v.zone, r.zone)
+                if feasible_only and t + d > r.deadline_step:
+                    continue
+                key = (d, r.arrival_step, r.request_id, v.vehicle_id)
                 if best is None or key < best[0]:
                     best = (key, v, r)
         return best
@@ -257,6 +274,9 @@ class Simulator:
         pending = np.zeros(self.n_zones, dtype=int)
         for r in self.pending:
             pending[r.zone] += 1
+        deadlines: list[list[int]] = [[] for _ in range(self.n_zones)]
+        for r in self.pending:
+            deadlines[r.zone].append(r.deadline_step)
         enroute = np.zeros(self.n_zones, dtype=int)
         for v in self.vehicles:
             if v.status is VehicleStatus.TRAVELLING:
@@ -271,7 +291,9 @@ class Simulator:
             step=self._last_step, horizon=self.horizon,
             vehicles=tuple(v.view() for v in self.vehicles),
             pending_by_zone=pending, arrivals_by_zone=arrivals, past_arrivals=past,
-            enroute_by_zone=enroute, travel=self.config.travel)
+            enroute_by_zone=enroute, travel=self.config.travel,
+            pending_deadlines=tuple(tuple(sorted(d)) for d in deadlines),
+            service_duration=self.config.service_duration, max_wait=self.config.max_wait)
 
     # -------------------------------------------------------------- phase 5-6
     def end_step(self, orders: Iterable[RepositionOrder] = ()) -> None:

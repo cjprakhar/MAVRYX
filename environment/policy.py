@@ -56,6 +56,12 @@ class StepObservation:
     past_arrivals: np.ndarray          # [step+1, Z] arrivals observed so far
     enroute_by_zone: np.ndarray        # [Z] TRAVELLING vehicles heading to zone
     travel: TravelMatrix
+    # Observable deadlines of the requests currently pending, per zone (sorted). Past/present
+    # information only - never future demand.
+    pending_deadlines: tuple[tuple[int, ...], ...] = ()
+    # Static, publicly known environment parameters (not demand information).
+    service_duration: int = 3
+    max_wait: int = 4
 
     @property
     def n_zones(self) -> int:

@@ -1,0 +1,16 @@
+  ... 30/210 cells, 4s
+  ... 60/210 cells, 8s
+  ... 90/210 cells, 11s
+  ... 120/210 cells, 15s
+  ... 150/210 cells, 18s
+  ... 180/210 cells, 22s
+  ... 210/210 cells, 32s
+policy                   requests     A0  Oracle  headroom_pct
+scenario                                                      
+COLLAPSE                   463.73   0.20    0.00        100.00
+GRADUAL_DRIFT              618.23   2.27    0.53         76.47
+LARGER_SPIKE               767.60  59.63   49.57         16.88
+LONG_HORIZON_REPEATED     1894.80  51.07   34.77         31.92
+MULTI_ZONE_SIMULTANEOUS    740.60  52.33   49.03          6.31
+SHOCK_PLUS_DRIFT           726.17  21.53   10.67         50.46
+TUNING                     851.80  72.67   63.70         12.34

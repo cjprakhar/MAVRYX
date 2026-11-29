@@ -30,3 +30,8 @@ def one_hot_policy(zones: list[int], mode: str = "none", name: str = "test") -> 
 def make_sim(trace: DemandTrace, fleet: int = 1, max_wait: int = 4, service: int = 3) -> Simulator:
     return Simulator(SimConfig(fleet_size=fleet, max_wait=max_wait, service_duration=service,
                                travel=TravelMatrix()), trace)
+
+
+def make_sim_cfg(trace: DemandTrace, **cfg_kwargs) -> Simulator:
+    """Simulator with arbitrary SimConfig fields (e.g. dispatch_feasible_only)."""
+    return Simulator(SimConfig(travel=TravelMatrix(), **cfg_kwargs), trace)
