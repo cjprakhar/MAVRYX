@@ -1,0 +1,18 @@
+
+## 4. Interpretation (honest reading)
+
+**Predefined criterion: A1 passes in 2 of 7 scenarios (TUNING, SHOCK_PLUS_DRIFT) and fails in 5.**
+GRADUAL_DRIFT passes C1 (unmet down 4.2, CI [2.1, 6.6]) but fails C2; LARGER_SPIKE, MULTI_ZONE_SIMULTANEOUS, COLLAPSE (CI lower bound 0.00) and LONG_HORIZON_REPEATED fail C1 (the last two are borderline: CIs [0.00, 2.97] and [-0.40, 4.20]). The criterion was not redefined.
+
+**But the passes do not show that forecasting helps.** A1's improvement over A0 is almost entirely the effect of *not returning home*:
+* A0_none (no repositioning, vehicles stay where their last service ended) is statistically indistinguishable from A1 in 5 of 7 scenarios; it is nominally better in LARGER_SPIKE (A1 worse by 1.07, CI [0.07, 2.23] excludes 0 in A0_none's favour) and in the rest within +-0.7.
+* `A1_horizon1` reproduces A0_none exactly on TUNING (identical unit moves, 185.07): with a 1-step horizon the planner never finds a profitable move.
+* With the frozen move cost 0.5, A1 moves ~ the same number of units as A0_none (dispatch trips only +2 to +20 reposition trips per run).
+* **The simpler NominalPlanner (Poisson window rate + same coordinator) is nominally better than A1 in all 7 scenarios** (A1 - Nominal difference 0.4-1.3 unmet), CI excluding 0 only in COLLAPSE. So the quantile forecaster + ACI + reliability did not add value over a Poisson belief here.
+* Ablations: removing ACI changes unmet by <= 0.5 (never significant); removing reliability or quantiles also within noise. ACI works as a *calibration* tool (coverage 0.80-0.82 vs target 0.80 across all scenarios, and rolling calibration error ~0.01 vs up to 0.08 without ACI in the long-horizon run - see fig_long_horizon.png) but better calibration did not translate to fewer unmet requests.
+* The clairvoyant Oracle closes the gap to far lower unmet (headroom 21-50% vs A0), and A1/Nominal close only 0-0.6 of the A0->Oracle gap (mostly via no-return). Diagnosis (tuning seeds, TUNING): the Oracle's advantage over reactive policies sits almost entirely in the ~20 steps after the abrupt onset (unmet in steps 90-100: Oracle 3.2 vs ~7.2 for A0/A0_none/Nominal/A1). A model trained on pre-shock history cannot anticipate an abrupt, unforecastable jump; after detection, dispatch itself already drags the no-return fleet toward the spike, leaving little for planned repositioning to add.
+* GreedyDemand (reactive reposition toward recent demand) is significantly *worse* than A0 everywhere (thrashing: ~400 moves).
+* Return-home (A0) is itself the weakest sensible baseline under the new dispatch rule (A0_none beats it by 0.6-4.3 unmet in every scenario, CI excluding 0 in TUNING, COLLAPSE, GRADUAL_DRIFT, SHOCK_PLUS_DRIFT, LONG_HORIZON). Reporting A1 vs A0 alone would overstate A1.
+* Adaptation time: after-shock recovery is rarely reached while a shock persists (ramps hold; adaptation mostly censored). A1 vs A0 differences in adaptation time follow the unmet differences and are not separate evidence.
+
+**Limitations of this evidence**: one fleet size/travel matrix; illustrative parameters; Poisson demand (a Poisson-calibrated nominal belief is the *correct* model here, which structurally favours NominalPlanner); one-service-opportunity bid approximation; tuning surface is flat so tuned values are on a plateau; quantile model is linear (scikit-learn gradient boosting could not be loaded); networkx instead of OR-Tools. Model/scenario edits made along the way: planner v1 (sink value arcs) was replaced after the Oracle lost to A0 on TUNING; scenarios were edited using only A0 and Oracle results (README changelog).
