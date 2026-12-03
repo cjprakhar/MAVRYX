@@ -127,6 +127,13 @@ def all_scenarios() -> dict[str, Scenario]:
     return out
 
 
+# Day 4 (NEW, additive): stationary demand, used to measure the cost of false alarms.  Not part of
+# ``all_scenarios()``; no existing scenario changed.
+def no_shock() -> Scenario:
+    """TUNING without its shocks (stationary Poisson demand at the base rates)."""
+    return _sc("NO_SHOCK", ())
+
+
 # ------------------------------------------------------------------------------------------------
 # EXPLORATORY (post-hoc, Day 3): misspecified-demand family.  Added AFTER seeing the Day-2 results to test
 # the hypothesis that uncertainty-aware calibration helps when the Poisson belief is wrong.  Same shock
