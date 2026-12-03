@@ -36,9 +36,10 @@ def _move_sentence(m: dict) -> str:
     text = (f"Proposed move {m['move_id']}: move {_plural(m['units'], 'vehicle')} from Zone {m['from_zone']} "
             f"to Zone {m['to_zone']} (travel {_plural(m['travel_steps'], 'step')}).")
     if m.get("expected_benefit") is not None:
-        text += f" Estimated benefit at destination (from the policy's bids): {m['expected_benefit']}"
+        text += (f" Value at the arrival step only, from the policy's bids (not the planner's full "
+                 f"multi-step objective): {m['expected_benefit']} at destination")
         if m.get("source_value_given_up") is not None:
-            text += f"; value given up at source: {m['source_value_given_up']}"
+            text += f", {m['source_value_given_up']} given up at source"
         text += "."
     else:
         text += " No benefit estimate is available from this policy."
