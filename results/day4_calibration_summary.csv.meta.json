@@ -1,0 +1,18 @@
+{
+  "solver_backend": "networkx",
+  "ortools_importable": false,
+  "python_version": "3.12.10",
+  "libraries": {
+    "numpy": "2.5.2",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "networkx": "3.6.1",
+    "ortools": "9.15.6755",
+    "pytest": "9.2.0"
+  },
+  "git_commit": "ea3edc4",
+  "uncommitted_py_changes": false,
+  "env_MAVRYX_BACKEND": "networkx",
+  "train_seeds": "2000-2099",
+  "calibration_seeds": "1000-1029"
+}
