@@ -272,7 +272,7 @@ def build_card(adapter: PolicyAdapter, obs: StepObservation, orders: Sequence[Re
         drel = zones[b].reliability
         conf = None if fc is None else confidence_score(fc.interval_lo, fc.interval_hi, drel)
         moves.append(MoveCard(
-            move_id=i, from_zone=names[a], to_zone=names[b], units=n, travel_steps=tau,
+            move_id=i + 1, from_zone=names[a], to_zone=names[b], units=n, travel_steps=tau,
             vehicle_ids=list(vids),
             reason=_reason(adapter, zones[a], zones[b], fc, prices is not None),
             expected_benefit=benefit, source_value_given_up=given_up, benefit_basis=basis,
