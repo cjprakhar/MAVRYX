@@ -1,7 +1,141 @@
-﻿# MAVRYX â€” Uncertainty-Aware Multi-Agent Resource Allocation Under Changing Demand
+# MAVRYX — Uncertainty-Aware Multi-Agent Resource Allocation Under Changing Demand
 
 Theme 4, Problem 7 (splitting a shared resource when demand keeps changing).
-Scenario: flood/emergency response â€” repositioning a finite ambulance fleet across 8 zones.
+Scenario: flood/emergency response — repositioning a finite ambulance fleet across 8 zones.
+**All demand, travel times and warning signals are synthetic and illustrative.** Nothing here uses real data.
+
+This is the unified project: the Day 1-4 work (`master`) and the Day 4B review and replay work
+(`day4b-review-replay`) are merged. See `results/unification_report.md`.
+
+## Layout
+
+```
+environment/    simulator, shared dispatch, demand generator, travel matrix, PettingZoo wrapper
+forecasting/    NumPy quantile regression, ACI + reliability monitor, Poisson fallback, CUSUM
+agents/         zone agents, A1, nominal and oracle planners
+optimization/   marginal-value bids, rolling-horizon min-cost-flow coordinator
+earlywarn/      synthetic warning signals, shock-probability estimator, A2 and comparators (Day 4)
+review/         recommendation cards, summaries, approve/override/reject (Day 4B)
+replay/         episode recorder, PNG and HTML renderer (Day 4B)
+evaluation/     scenarios, metrics, paired experiments, run metadata
+visualization/  Matplotlib figures
+results/        recorded outputs and frozen configurations
+tests/          pytest suite
+```
+
+## What is implemented
+
+1. **Multi-agent environment.** 8 zones, 20 ambulances, Poisson demand with SPIKE / COLLAPSE / RAMP shocks,
+   seeded traces shared by all policies. Dispatch lives in the simulator; policies only reposition idle
+   vehicles (no recall). A PettingZoo `ParallelEnv` wrapper is provided. The zone agents do not talk to
+   each other: each submits bids to one central coordinator.
+2. **Quantile forecasting.** A pooled **linear quantile regression written in NumPy** (IRLS on the pinball
+   loss, quantiles 0.1/0.25/0.5/0.75/0.9). It is not gradient boosting and does not use scikit-learn, whose
+   native extension is blocked on the development machine. Cold start uses a Poisson EWMA.
+3. **ACI.** Adaptive Conformal Inference with one state per (zone, horizon), scored with a randomized PIT,
+   plus a reliability monitor that blends in the Poisson fallback.
+4. **Marginal-value bidding.** The value of the u-th unit in a zone is P(demand + pending > u).
+5. **Min-cost flow.** Rolling 6-step time-expanded network. **Two exact backends**: OR-Tools
+   `SimpleMinCostFlow` and `networkx.network_simplex`, chosen explicitly with `CoordinatorConfig(backend=...)`
+   or `MAVRYX_BACKEND`; there is no silent fallback. They reach the same cost but break ties differently, so
+   episode results can differ. Always report the backend.
+6. **CUSUM change detection.** Per-zone Poisson CUSUM (surge only in the frozen configuration); on an alarm
+   the zone's belief is replaced by a fast Poisson for a hold period (`A1_cd`, `Nominal_cd`).
+7. **Early-warning signals.** Synthetic rain, water level, flood flag, road flag and incident counts, with
+   `clean` / `moderate` / `poor` quality presets and lead times 0, 2, 5, 10. Only SPIKE shocks have precursors.
+8. **A2 shock-probability estimator.** Per-zone logistic regression (NumPy) for P(spike starts within k
+   steps), k = 1..6, fitted on seeds 2000-2099.
+9. **Anticipatory allocation policies.** `A2` (A1 + warning mixture belief), `Nominal_warn` (the same on the
+   nominal planner) and `RiskHeuristic` (no optimisation). Parameters are frozen in
+   `results/a2_frozen_config_v1.json`.
+10. **Recommendation cards.** One structured card per planning step: zone state, forecast, reliability, each
+    proposed move with reason, expected benefit and a hand-set confidence score, plus a templated text summary.
+11. **Approve / override / reject.** `ReviewedPolicy(policy, reviewer)` supports approve, reject, modify
+    (destination and/or units) and delay, with validation and a JSON-lines decision log. The interactive
+    reviewer is a **command-line prompt** that approves or rejects a whole card; per-move override is
+    available through the Python API.
+12. **Simulated reviewer evaluation.** Scripted reviewers (approve-all, three confidence thresholds, one-step
+    delay). They are not models of human behaviour.
+13. **Replay.** Per-step trace (JSON), static frames and overview (PNG) and one self-contained interactive
+    HTML page. The HTML replay is read-only; it does not take decisions.
+
+### Combining A2 with the review layer
+
+Use `ReviewedPolicy(WarningHarness(a2, signals), reviewer)`. The card then comes from the generic adapter and
+lists **moves only**: no A2 forecast, risk score or warning text, because no A2 adapter is registered yet.
+A threshold reviewer would reject every such move (confidence unknown). **Do not** wrap the other way round
+(`WarningHarness(ReviewedPolicy(a2, ...))`): the warnings would not reach A2 and it would behave like A1.
+A2 is also not registered in `evaluation.suite.make_policy`, so `replay.run` and `review.demo` cannot select
+it by name.
+
+## Install and run (PowerShell, from the project root)
+
+```powershell
+$py = ".\.venv-ortools\Scripts\python.exe"     # or any Python 3.12 with: pip install -r requirements.txt
+& $py -m pytest -v
+$env:MAVRYX_BACKEND = "networkx"               # backend used for the recorded Day 4 / 4B outputs
+
+# Reviewer interface: moves proposed between --first and --last wait for 'a' (approve) or 'r' (reject)
+& $py -m review.demo --policy NominalPlanner --scenario TUNING --seed 1000 --first 130 --last 140
+
+# Replay: open the recorded one, or build a new one under a new prefix
+start .\results\day4b_replay.html
+& $py -m replay.run --prefix my_replay
+& $py -m replay.run --from-trace results\day4b_replay_trace.json --prefix my_rerender
+
+# Simulated reviewers (the default is 720 runs)
+& $py -m review.experiment --prefix my_review
+
+# A0 demo run
+& $py main.py --output-dir my_run
+```
+
+**Several scripts overwrite recorded results when run with their defaults:** `main.py`, `replay.run`,
+`review.experiment`, `run_day2.py`, `run_day3.py` and `run_day4.py estimators`. Pass a new `--prefix` or
+`--output-dir` where one exists. `run_day4.py tune` refuses to run because the configuration is frozen.
+
+```powershell
+& $py run_day4.py eval       # evaluation seeds 0-29. NOT YET RUN - see "Open items" first
+& $py run_day4.py fa_sweep   # exploratory false-alarm sweep. NOT YET RUN
+& $py run_day4.py report     # needs the eval output
+```
+
+## Experimental results
+
+| Work | Evidence | Result |
+|---|---|---|
+| Day 2 A1 vs baselines (seeds 0-29) | `results/day2_summary.md` | Passes the predefined criterion in 2/7 scenarios; ties the no-reposition baseline `A0_none` and the nominal planner in most. |
+| Day 3 change detection, misspecified demand (partly exploratory), robustness | `results/day3_summary.md` | Detection works but gives no measurable unmet-demand gain. |
+| Day 4 estimator calibration (tuning seeds) | `results/day4_calibration_summary.csv` | Brier skill at k = 6 on random schedules: up to 0.28 (clean), at most 0.06 (moderate), at most 0.01 (poor); on the TUNING scenario lower, sometimes below zero. |
+| Day 4 A2 parameter tuning (tuning seeds 1000-1029) | `results/day4_tuning_log.csv` | Selected A2: 19.47 unmet, vs A1 20.30 and Oracle 15.17. **Selected on these same seeds, no confidence interval: not evidence that A2 is better.** |
+| Day 4 pre-registered evaluation (seeds 0-29) | none | **Not run.** |
+| Day 4B simulated reviewers (**exploratory**, seeds 0-29) | `results/day4b_review_table.csv` | Approve-all is identical to no review. On TUNING, rejecting low-confidence moves did not reduce unmet demand; on LARGER_SPIKE it changed it by about -1 request per run, with intervals mostly touching zero. |
+| Day 4B replay (one run, illustrative) | `results/day4b_replay.html` | An example, not an evaluation. |
+
+## Open items and known limitations
+
+* The Day 4 evaluation on seeds 0-29 and the false-alarm sweep have not been run. `run_day4.py` refers to
+  `results/day4_hypotheses.md`, which is not in the repository; write the hypotheses **before** running.
+* `a2_frozen_config_v1.json` records "A2 (selected)" = 19.533 tuning-seed unmet, but its own tuning log and a
+  re-run both give 19.467 (networkx). The cause is unknown. The other recorded values reproduce exactly, and
+  the selected parameters match the log. With OR-Tools the same A2 configuration gives 19.867.
+* No A2 adapter for the review layer (see above); replays contain no warnings.
+* `WarningHarness` records proposed moves, so `unnecessary_moves` is wrong if a reviewer changes them.
+* Card confidence weights and thresholds are hand-set, not fitted. No human-subject evaluation.
+* The forecaster is linear; travel times and demand rates are not calibrated to a real city.
+* Each warning estimator assumes known warning quality and lead time, and the training shock frequency.
+
+## Future work (not implemented)
+
+Bayesian online change-point detection (BOCPD — CUSUM is what exists), max-min or any other fairness
+constraint, gradient-boosted quantile models, real demand or sensor data, a web reviewer dashboard.
+
+---
+
+# Development log (Day 1 to Day 3, kept as written)
+
+Sections 1-16 below are the earlier README. They are history: statements such as "planned", "placeholder" or
+old test counts are superseded by the sections above.
 
 > **Status (Day 3, 29 Nov 2026 evening): see section 16 (results, honest framing, abstract mapping). Day-2 status follows.**
 >
@@ -27,7 +161,7 @@ environment/   simulation.py (core sim + shared dispatch)  demand_generator.py  
                policy.py (AllocationPolicy interface)       pettingzoo_env.py (wrapper, separate)
 evaluation/    baseline.py (A0)  metrics.py  experiments.py (run_episode / run_paired)
 visualization/ dashboard.py (static Matplotlib)
-agents/ forecasting/ optimization/   placeholders for A1 â€” raise NotImplementedError
+agents/ forecasting/ optimization/   placeholders for A1 — raise NotImplementedError
 calibrate.py   scenario calibration         main.py   CLI runner         tests/
 ```
 
@@ -45,14 +179,14 @@ Key design decisions (fixed):
 
 ## 3. Zones, demand, travel
 
-* **Zones:** Aâ€“H (8). Default fleet 20. Vehicle = id, zone, status (`AVAILABLE`/`TRAVELLING`/`SERVING`),
+* **Zones:** A–H (8). Default fleet 20. Vehicle = id, zone, status (`AVAILABLE`/`TRAVELLING`/`SERVING`),
   home zone, step it becomes free.
-* **Demand:** `count[t,z] ~ Poisson(base_rate[z] Ã— multiplier[t,z])`. Shocks:
-  `SPIKE` (multiplier > 1), `COLLAPSE` (0 â‰¤ multiplier < 1), `RAMP` (linear `start_multiplier â†’ end_multiplier`
+* **Demand:** `count[t,z] ~ Poisson(base_rate[z] × multiplier[t,z])`. Shocks:
+  `SPIKE` (multiplier > 1), `COLLAPSE` (0 ≤ multiplier < 1), `RAMP` (linear `start_multiplier → end_multiplier`
   over `duration`, then `after="hold"` (default) keeps the end multiplier or `"revert"` returns to 1).
   **Overlapping shocks multiply.** `expected_rate_matrix(config)` returns the true rates `[T, Z]`;
   `DemandTrace` carries both counts and rates.
-* **Travel matrix:** 8Ã—8 integer steps (illustratively 1 step â‰ˆ 2 min), generated from a zone grid layout.
+* **Travel matrix:** 8×8 integer steps (illustratively 1 step ≈ 2 min), generated from a zone grid layout.
   Symmetric by default (an asymmetric matrix is rejected unless `require_symmetric=False`). Validates
   shape, zero diagonal, positive integer off-diagonals. Triangle-inequality violations raise a **warning**.
 
@@ -60,7 +194,7 @@ Key design decisions (fixed):
 
 1. Demand for step *t* arrives (`arrival_step = t`, `deadline_step = t + max_wait`).
 2. Vehicles completing travel/service at *t* update status and location.
-3. Pending requests with `t > deadline_step` expire â†’ UNMET.
+3. Pending requests with `t > deadline_step` expire → UNMET.
 4. Dispatch: match AVAILABLE vehicles to pending requests.
 5. Policy observes the state and issues repositioning orders for AVAILABLE vehicles
    (those just dispatched are no longer AVAILABLE).
@@ -75,10 +209,10 @@ vehicle that arrives after its deadline; it is still SERVED, with a long respons
 
 ## 6. Definitions (D7)
 
-* **Response time** = (step the vehicle reaches the zone) âˆ’ arrival step (waiting + travel).
-* **Waiting time** = (assignment step) âˆ’ arrival step.
+* **Response time** = (step the vehicle reaches the zone) − arrival step (waiting + travel).
+* **Waiting time** = (assignment step) − arrival step.
 * Service occupies the vehicle `service_duration` (default 3) steps after arrival; afterwards it is AVAILABLE at
-  the request's zone â€” there is no automatic return trip.
+  the request's zone — there is no automatic return trip.
 * Each request ends **SERVED** (a vehicle was assigned within the horizon), **UNMET** (deadline expired), or
   **PENDING** (still queued at the horizon). **`total = served + unmet + pending_at_end`** is asserted in code and tests.
 * `unmet_demand` = UNMET only; `unmet_including_pending` = UNMET + PENDING.
@@ -86,7 +220,7 @@ vehicle that arrives after its deadline; it is still SERVED, with a long respons
 
 ## 7. A0 algorithm (`evaluation/baseline.py`)
 
-1. Largest-remainder apportionment of the fleet over the (normalised, validated) historical demand shares â†’
+1. Largest-remainder apportionment of the fleet over the (normalised, validated) historical demand shares →
    initial zone and **home zone** of each vehicle.
 2. `rebalance_mode="return_home"` (default): each AVAILABLE vehicle away from home is ordered home. Travel counts as units moved.
    `rebalance_mode="none"`: no repositioning.
@@ -103,19 +237,19 @@ units moved, zone-wise unmet. Secondary: service rate, unmet rate, utilization, 
 waiting time, worst-zone unmet share.
 
 * **units moved** = dispatch trips with travel time > 0 + repositioning trips (zero-length trips are not counted).
-* **utilization** = vehicle-steps in SERVING or TRAVELLING Ã· (fleet Ã— horizon), state recorded at the end of each step.
+* **utilization** = vehicle-steps in SERVING or TRAVELLING ÷ (fleet × horizon), state recorded at the end of each step.
 * **worst-zone unmet share** = max over zones of (unmet + pending)/requests (zones with no requests count as 0).
 * Undefined averages (e.g. response time with zero served requests) are `NaN` (`null` in JSON), never 0.
-* Helpers (unit-tested on synthetic numbers): `improvement_percent` (A0 = 0 â†’ 0 if A1 = 0, else âˆ’inf),
-  `adaptation_time` (steps until the smoothed series re-enters Â±10 % of its pre-shock level after leaving it;
+* Helpers (unit-tested on synthetic numbers): `improvement_percent` (A0 = 0 → 0 if A1 = 0, else −inf),
+  `adaptation_time` (steps until the smoothed series re-enters ±10 % of its pre-shock level after leaving it;
   `None` if never; 0 if it never left), `gap_closed` (NaN if A0 = clairvoyant), `paired_bootstrap_ci`.
 
 ## 9. PettingZoo wrapper (`environment/pettingzoo_env.py`, D9)
 
-`MavryxParallelEnv` (ParallelEnv), 8 agents `zone_A â€¦ zone_H`.
+`MavryxParallelEnv` (ParallelEnv), 8 agents `zone_A … zone_H`.
 
 * **Action:** `Discrete(fleet_size + 1)` = desired number of units in the agent's own zone. Targets are normalised to sum
-  to the fleet size (largest remainder; all-zero â†’ uniform), then AVAILABLE vehicles from surplus zones are matched to
+  to the fleet size (largest remainder; all-zero → uniform), then AVAILABLE vehicles from surplus zones are matched to
   deficit zones by minimum travel time (ties: lower source zone, lower destination zone, lowest vehicle id).
 * **Observation:** `Box(float32, shape=(6,))` = `[own arrivals at this step, own pending, own idle units,
   own units en route to zone, fleet-wide idle units, step/horizon]`.
@@ -137,32 +271,32 @@ python -m pytest -v
 Outputs in `results/`: `simulation_history.csv`, `zone_metrics.csv`, `summary_metrics.json`, `demand_unmet.png`
 (and `calibration.json` from `calibrate.py`).
 
-## 11. Calibration results (A0 only, 30 seeds 0â€“29, `python calibrate.py --seeds 30`)
+## 11. Calibration results (A0 only, 30 seeds 0–29, `python calibrate.py --seeds 30`)
 
-Settings chosen (base rates Ã—2 of the first draft, `max_wait = 4`, `service_duration = 3`; total base rate
-2.64 requests/step): shocks = **SPIKE Ã—10 in zone E (steps 80â€“129)** and **RAMP 1â†’5 in zone C (steps 100â€“159, then
-held)**. The first draft (Ã—3 spike / Ã—2.5 ramp, `max_wait = 8`) raised A0 unmet demand to < 1 request per run, so the
+Settings chosen (base rates ×2 of the first draft, `max_wait = 4`, `service_duration = 3`; total base rate
+2.64 requests/step): shocks = **SPIKE ×10 in zone E (steps 80–129)** and **RAMP 1→5 in zone C (steps 100–159, then
+held)**. The first draft (×3 spike / ×2.5 ramp, `max_wait = 8`) raised A0 unmet demand to < 1 request per run, so the
 multipliers were increased and `max_wait` reduced until the shock effect was clearly visible.
 
 | Check | Result |
 |---|---|
-| No shock: pre-shock (steps 0â€“79) utilization | 0.545 (target 0.50â€“0.60) |
-| No shock: A0 unmet incl. pending (mean per run) | 0.0 of â‰ˆ531 requests |
+| No shock: pre-shock (steps 0–79) utilization | 0.545 (target 0.50–0.60) |
+| No shock: A0 unmet incl. pending (mean per run) | 0.0 of ≈531 requests |
 | Demo shocks: unmet before shock | 0.0 |
-| Demo shocks: unmet after shock start | 57.1 (59.1 incl. pending) of â‰ˆ852 requests â†’ **6.9 %** |
+| Demo shocks: unmet after shock start | 57.1 (59.1 incl. pending) of ≈852 requests → **6.9 %** |
 | Fleet 100: unmet | 0.0 (utilization 0.08) |
-| Fleet 1: unmet | 792.9 of 851.8 â†’ **93.1 %** |
+| Fleet 1: unmet | 792.9 of 851.8 → **93.1 %** |
 
-**Harness check â€” `return_home` vs `none`** (30 paired seeds; *not* a result for the proposal):
+**Harness check — `return_home` vs `none`** (30 paired seeds; *not* a result for the proposal):
 
-| metric | return_home | none | diff (rh âˆ’ none), 95 % bootstrap CI |
+| metric | return_home | none | diff (rh − none), 95 % bootstrap CI |
 |---|---|---|---|
-| unmet incl. pending | 59.07 | 57.47 | +1.60 [âˆ’0.37, +3.70] (not distinguishable from 0) |
+| unmet incl. pending | 59.07 | 57.47 | +1.60 [−0.37, +3.70] (not distinguishable from 0) |
 | units moved | 261.7 | 190.8 | +70.9 [+61.7, +80.6] |
-| utilization | 0.809 | 0.748 | â€” |
+| utilization | 0.809 | 0.748 | — |
 
 So under this calibration the return-home rule costs ~71 extra trips per run and does not measurably reduce
-unmet demand. Note the average utilization in the shock phase is high (â‰ˆ0.8), which is the intended stress.
+unmet demand. Note the average utilization in the shock phase is high (≈0.8), which is the intended stress.
 
 Demo run (seed 7, `python main.py`): 894 requests, 824 served, 70 unmet, 0 pending, mean response 2.02,
 p95 response 5.0, 301 units moved (224 dispatch + 77 repositioning), utilization 0.861.
@@ -180,13 +314,13 @@ p95 response 5.0, 301 units moved (224 dispatch + 77 repositioning), utilization
 | PettingZoo ParallelEnv wrapper | Implemented; `parallel_api_test` executed and passed |
 | Quantile forecaster, ACI calibration, Poisson fallback, reliability monitoring | **Planned (A1), placeholders only** |
 | Marginal-value bids, rolling-horizon OR-Tools min-cost-flow coordinator | **Planned (A1), placeholders only** |
-| Clairvoyant benchmark (`gap_closed` input) | **TODO Day 2** â€” hook exists, benchmark not written |
+| Clairvoyant benchmark (`gap_closed` input) | **TODO Day 2** — hook exists, benchmark not written |
 | BOCPD, fairness constraints, NYC taxi data, web dashboard | Out of scope |
 
 ## 13. A1 architecture (planned, not built)
 
-Per-zone quantile forecasts of arrivals â†’ ACI-adjusted prediction intervals â†’ reliability monitor that falls back to
-a Poisson forecaster when calibration degrades â†’ each zone computes marginal-value bids for extra units â†’ a coordinator
+Per-zone quantile forecasts of arrivals → ACI-adjusted prediction intervals → reliability monitor that falls back to
+a Poisson forecaster when calibration degrades → each zone computes marginal-value bids for extra units → a coordinator
 solves a rolling-horizon min-cost flow (OR-Tools) over AVAILABLE vehicles and emits `RepositionOrder`s. A1 only implements
 `AllocationPolicy`; it plugs into the same simulator and dispatch rule as A0.
 
@@ -198,8 +332,8 @@ solves a rolling-horizon min-cost flow (OR-Tools) over AVAILABLE vehicles and em
 * SERVED means "assigned within the horizon"; a service finishing after the horizon is still counted served.
 * Utilization counts repositioning travel as busy time.
 * `units_moved` treats all trips equally regardless of travel length.
-* With a single seed the metrics are noisy; use `run_paired` with â‰¥ 30 seeds for any comparison.
-* `triangle_violations` is O(nÂ³) (fine for 8 zones).
+* With a single seed the metrics are noisy; use `run_paired` with ≥ 30 seeds for any comparison.
+* `triangle_violations` is O(n³) (fine for 8 zones).
 * The PettingZoo wrapper accesses a private simulator field (`_step_expired`) for the reward.
 * Clairvoyant benchmark: **TODO (Day 2)**.
 
