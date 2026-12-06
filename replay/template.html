@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAVRYX replay</title>
+<style>
+  :root { --surface:#ffffff; --ink:#191919; --muted:#666666; --grid:#e3e3e3; --lane:#9c9c9c;
+          --avail:#257de0; --trav:#f2a600; --serve:#00b894; --pend:#c62828; }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface:#191919; --ink:#efefef; --muted:#9c9c9c; --grid:#383838; --lane:#666666;
+            --avail:#338ced; --trav:#d28e05; --serve:#00a888; --pend:#eb6263; }
+  }
+  body { background:var(--surface); color:var(--ink); font:14px/1.45 system-ui,sans-serif; margin:16px; }
+  h1 { font-size:16px; margin:0 0 4px; } h2 { font-size:13px; margin:14px 0 4px; }
+  .muted { color:var(--muted); }
+  .controls { display:flex; gap:10px; align-items:center; position:sticky; top:0; background:var(--surface); padding:8px 0; }
+  #slider { flex:1; }
+  .panels { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill:var(--ink); font-size:11px; }
+  .key span { margin-right:14px; } .key i { display:inline-block; width:10px; height:10px; margin-right:4px; }
+  pre { white-space:pre-wrap; border:1px solid var(--grid); padding:10px; font-size:12px; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<div class="muted" id="meta"></div>
+<div class="controls">
+  <button id="play">Play</button>
+  <input type="range" id="slider" min="0" value="0">
+  <strong id="stepLabel"></strong>
+</div>
+<div class="key">
+  <span><i style="background:var(--avail)"></i>available</span>
+  <span><i style="background:var(--trav)"></i>travelling</span>
+  <span><i style="background:var(--serve)"></i>serving</span>
+  <span style="color:var(--pend)">Np = N pending requests</span>
+</div>
+<div class="panels" id="panels"></div>
+<h2>Cumulative unmet (expired) requests <span class="muted">(requests still pending at the end are not counted here)</span></h2>
+<svg id="unmet" viewBox="0 0 900 220"></svg>
+<h2>Timeline: shocks and warnings issued</h2>
+<svg id="lane" viewBox="0 0 900 120"></svg>
+<h2>Recommendation-card summary <select id="who"></select></h2>
+<pre id="summary"></pre>
+<h2>Configurations</h2>
+<ul id="configs" class="muted"></ul>
+<script>
+const D = __DATA__;
+const T = D.trace, meta = T.meta, names = Object.keys(T.policies), NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+const stack = [["available","var(--avail)"],["travelling","var(--trav)"],["serving","var(--serve)"]];
+let ymax = 1;
+for (const p of names) for (const s of T.policies[p].steps)
+  s.available.forEach((_, z) => ymax = Math.max(ymax, s.available[z] + s.travelling[z] + s.serving[z]));
+
+function panel(p, step) {
+  const d = T.policies[p].steps[step], box = document.createElement("div");
+  const head = document.createElement("div");
+  head.innerHTML = "<strong></strong> <span class='muted'></span><div class='muted'></div>";
+  head.children[0].textContent = p + (p === "Oracle" ? " (clairvoyant)" : "");
+  head.children[1].textContent = "cum. unmet " + d.cum_unmet;
+  head.children[2].textContent = "moves ordered: " +
+    (d.moves.map(m => m.units + " " + m.from + "→" + m.to).join(", ") || "none");
+  box.appendChild(head);
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 320 170");
+  const H = 130, unit = H / (ymax + 2);
+  meta.zones.forEach((zn, z) => {
+    let y = 145; const x = 12 + z * 38;
+    for (const [key, colour] of stack) {
+      const h = d[key][z] * unit;
+      if (h > 0) { el(svg, "rect", {x, y: y - h, width: 26, height: Math.max(h - 1, 1), fill: colour})
+                     .appendChild(document.createElementNS(NS, "title")).textContent = zn + ": " + d[key][z] + " " + key;
+                   y -= h; }
+    }
+    if (d.pending[z]) el(svg, "text", {x: x + 13, y: y - 4, "text-anchor": "middle", style: "fill:var(--pend);font-weight:700"}, d.pending[z] + "p");
+    el(svg, "text", {x: x + 13, y: 162, "text-anchor": "middle"}, zn);
+  });
+  el(svg, "line", {x1: 8, y1: 146, x2: 312, y2: 146, stroke: "var(--grid)"});
+  box.appendChild(svg);
+  return box;
+}
+
+const X = s => 30 + s * 760 / meta.horizon;
+const top_ = Math.max(1, ...names.map(p => T.policies[p].steps[meta.horizon - 1].cum_unmet));
+const Y = v => 200 - v * 180 / top_;
+function charts(step) {
+  const u = $("unmet"); u.textContent = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = Math.round(top_ * i / 4);
+    el(u, "line", {x1: 30, x2: 790, y1: Y(v), y2: Y(v), stroke: "var(--grid)"});
+    el(u, "text", {x: 24, y: Y(v) + 4, "text-anchor": "end"}, v);
+  }
+  let placed = 1e9;
+  [...names].sort((a, b) => T.policies[a].steps[step].cum_unmet - T.policies[b].steps[step].cum_unmet).forEach(p => {
+    const pts = T.policies[p].steps.slice(0, step + 1).map(s => X(s.step) + "," + Y(s.cum_unmet)).join(" ");
+    el(u, "polyline", {points: pts, fill: "none", stroke: D.colours[p], "stroke-width": 2});
+    const v = T.policies[p].steps[step].cum_unmet;
+    placed = Math.min(Y(v) + 4, placed - 13);
+    el(u, "line", {x1: 800, x2: 814, y1: placed - 4, y2: placed - 4, stroke: D.colours[p], "stroke-width": 3});
+    el(u, "text", {x: 818, y: placed}, p + " " + v);
+  });
+  el(u, "line", {x1: X(D.onset), x2: X(D.onset), y1: 10, y2: 200, stroke: "var(--ink)"});
+  el(u, "text", {x: X(D.onset) + 4, y: 18}, "shock onset " + D.onset);
+
+  const l = $("lane"); l.textContent = "";
+  const rows = meta.shocks.length + 1;
+  l.setAttribute("viewBox", "0 0 900 " + (rows * 24 + 12));
+  meta.shocks.forEach((s, i) => {
+    el(l, "rect", {x: X(s.start), y: 6 + i * 24, width: X(s.end + 1) - X(s.start), height: 16, fill: "var(--lane)"});
+    el(l, "text", {x: X(s.end + 1) + 6, y: 18 + i * 24}, s.kind + " " + s.zones.join(",") + " from step " + s.start);
+  });
+  const wy = 6 + meta.shocks.length * 24;
+  const warns = names.flatMap(p => T.policies[p].warnings.map(w => ({...w, p})));
+  el(l, "text", {x: 800, y: wy + 12}, "warning issued");
+  if (!warns.length) el(l, "text", {x: 34, y: wy + 12, style: "fill:var(--muted)"}, "(empty: no policy in this replay issues warnings yet)");
+  warns.filter(w => w.step <= step).forEach(w =>
+    el(l, "circle", {cx: X(w.step), cy: wy + 8, r: 5, fill: D.colours[w.p]})
+      .appendChild(document.createElementNS(NS, "title")).textContent = w.p + " step " + w.step + " zone " + w.zone + ": " + w.text);
+  el(l, "line", {x1: X(step), x2: X(step), y1: 0, y2: rows * 24 + 6, stroke: "var(--ink)", "stroke-dasharray": "3 3"});
+}
+
+const slider = $("slider"), who = $("who");
+slider.max = meta.horizon - 1; slider.value = D.cardStep;
+names.forEach(p => who.add(new Option(p, p)));
+who.value = D.cardPolicy;
+function draw() {
+  const step = +slider.value;
+  $("stepLabel").textContent = "step " + step + " / " + (meta.horizon - 1);
+  const box = $("panels"); box.textContent = "";
+  names.forEach(p => box.appendChild(panel(p, step)));
+  charts(step);
+  $("summary").textContent = T.policies[who.value].steps[step].summary;
+}
+let timer = null;
+$("play").onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").textContent = "Play"; return; }
+  $("play").textContent = "Pause";
+  timer = setInterval(() => { slider.value = (+slider.value + 1) % meta.horizon; draw(); }, 250);
+};
+slider.oninput = draw; who.onchange = draw;
+$("title").textContent = D.title;
+$("meta").textContent = "Fleet " + meta.fleet_size + ", " + meta.zones.length + " zones, " + meta.horizon +
+  " steps; all panels share one demand trace. Simulated data only.";
+names.forEach(p => {
+  const li = document.createElement("li"), d = T.policies[p];
+  li.textContent = p + ": " + d.config + (d.solver ? "; solver " + d.solver : "") +
+    "; whole-run unmet incl. pending " + d.unmet_including_pending + " of " + d.total_requests;
+  $("configs").appendChild(li);
+});
+draw();
+</script>
+</body>
+</html>
