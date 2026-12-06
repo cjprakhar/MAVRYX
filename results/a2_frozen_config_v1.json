@@ -1,0 +1,61 @@
+{
+  "frozen_on": "TUNING scenario, tuning seeds 1000-1029 ONLY, before any evaluation seed was run with a warning-informed policy",
+  "tuning_settings (preset, lead)": [
+    [
+      "moderate",
+      5
+    ],
+    [
+      "clean",
+      10
+    ]
+  ],
+  "base_A1": "results/a1_frozen_config.json (v1, unchanged)",
+  "base_NominalPlanner": "frozen registry entry (window 20, move cost 0.25, H 6)",
+  "mixture": {
+    "strength": 2.0,
+    "threshold": 0.05,
+    "amp_scale": 1.5,
+    "alert_move_cost": 0.05,
+    "persist": 3
+  },
+  "mixture_note": "shared by A2 and Nominal_warn; chosen on A2 only",
+  "amplitude_prior_multipliers": [
+    2,
+    4,
+    6,
+    10,
+    14
+  ],
+  "RiskHeuristic": {
+    "threshold": 0.2,
+    "units": 2,
+    "persist": 3
+  },
+  "estimators": "results/day4_estimators.json (fit on seeds 2000-2099)",
+  "tuning_seed_unmet": {
+    "A0_none": 20.467,
+    "A1": 20.3,
+    "NominalPlanner": 21.167,
+    "Oracle": 15.167,
+    "A2 (selected)": 19.533,
+    "Nominal_warn (same params)": 19.8
+  },
+  "tuning_log": "results/day4_tuning_log.csv",
+  "run_meta": {
+    "solver_backend": "networkx",
+    "ortools_importable": true,
+    "python_version": "3.12.10",
+    "libraries": {
+      "numpy": "2.5.2",
+      "pandas": "2.3.3",
+      "matplotlib": "3.11.2",
+      "networkx": "3.6.1",
+      "ortools": "9.15.6755",
+      "pytest": "9.2.0"
+    },
+    "git_commit": "e61ded0",
+    "uncommitted_py_changes": true,
+    "env_MAVRYX_BACKEND": "networkx"
+  }
+}
