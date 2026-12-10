@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAVRYX: shared-fleet allocation under changing demand</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>MAVRYX</h1>
+    <p>Shared-fleet allocation under changing demand &middot; Perceptron 2026, Theme 4, Problem 7</p>
+  </div>
+  <dl class="facts">
+    <div><dt>Scenario</dt><dd id="h-scenario">&ndash;</dd></div>
+    <div><dt>Seed</dt><dd id="h-seed">&ndash;</dd></div>
+    <div><dt>Solver backend</dt><dd id="h-backend">connecting&hellip;</dd></div>
+    <div class="clock"><dt>Last completed step</dt><dd><span id="h-step">&ndash;</span><small id="h-done"></small><progress id="progress" value="0" max="200"></progress></dd></div>
+  </dl>
+</header>
+
+<div class="banners">
+  <div id="b-fallback" class="banner warn" role="alert" hidden></div>
+  <div id="b-mode" class="banner warn" role="alert" hidden></div>
+  <div id="b-recorded" class="banner recorded" hidden></div>
+  <div id="b-whatif" class="banner whatif" hidden></div>
+  <div id="alert" class="banner error" role="alert" hidden><span id="alert-text"></span> <button id="alert-reset" type="button">Reset now</button></div>
+  <div id="status" class="status" aria-live="polite"></div>
+</div>
+
+<section class="controls" aria-label="Simulation controls">
+  <div class="row run">
+    <button id="start" class="primary" type="button">Start</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="resume" class="primary" type="button">Resume</button>
+    <button id="step" type="button">Step &rarr;</button>
+    <button id="to-shock" type="button" title="Run until the next scheduled shock">To next shock</button>
+    <button id="to-move" type="button" title="Run until an A1-family policy repositions a vehicle">To next A1 move</button>
+    <button id="to-end" type="button">To end</button>
+    <label class="inline debug">Tick<select id="speed"></select></label>
+    <span class="spacer"></span>
+    <span class="group-label debug">Session</span>
+    <button id="export" class="debug" type="button" title="Save this session to a file">Export</button>
+    <button id="import" class="debug" type="button" title="Replay a saved session">Import</button>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div class="row setup">
+    <label>Scenario<select id="scenario"></select></label>
+    <label>Seed<input id="seed" type="text" inputmode="numeric" autocomplete="off" aria-describedby="seed-msg"></label>
+    <fieldset id="policies" class="policies"><legend>Policies in this run (2 to 5)</legend></fieldset>
+    <button id="reset" type="button" title="Start a new run with these settings">Reset</button>
+    <label class="grow">Preset<select id="preset"></select></label>
+    <label class="grow">Demo library (recorded sessions)<select id="library"></select></label>
+    <button id="lib-load" type="button" title="Replay the chosen recorded session (no live engine needed)">Load</button>
+  </div>
+  <p id="seed-msg" class="field-msg" aria-live="polite"></p>
+  <p id="setup-note" class="note"></p>
+  <details id="shock-panel">
+    <summary>What-if shock <span class="note">(not an evaluated scenario; available only while paused)</span></summary>
+    <div class="row">
+      <fieldset id="shock-zones" class="zones"><legend>Zones</legend></fieldset>
+      <label>Demand multiplier<input id="shock-mult" type="number" min="1.5" max="15" step="0.5" value="4"></label>
+      <label>Start step<input id="shock-start" type="number" min="0" step="1" value="0"></label>
+      <label>Duration (steps)<input id="shock-dur" type="number" min="1" step="1" value="15"></label>
+      <button id="shock-go" class="danger" type="button">Apply what-if shock</button>
+    </div>
+    <p id="shock-msg" class="field-msg" aria-live="polite"></p>
+    <p class="note">Extra requests are added on top of the existing demand in the chosen zones only (an independent random stream per seed, step, zone and multiplier). Steps already processed are not changed, and every policy in the run receives the same extra demand. A run with a what-if shock is not part of the evaluated scenarios and has no stored counterpart.</p>
+  </details>
+</section>
+
+<section class="compare" aria-label="Side-by-side maps">
+  <article class="panel side" id="panel-left">
+    <div class="panel-head"><i class="key" id="key-left"></i><label class="pick">Left<select id="left"></select></label><span class="sub" id="label-left"></span></div>
+    <div class="metrics" id="m-left"></div>
+    <svg id="map-left" class="map" viewBox="0 0 560 382" role="img" aria-label="Zone map, left policy"></svg>
+  </article>
+  <article class="panel side" id="panel-right">
+    <div class="panel-head"><i class="key" id="key-right"></i><label class="pick">Right<select id="right"></select></label><span class="sub" id="label-right"></span></div>
+    <div class="metrics" id="m-right"></div>
+    <svg id="map-right" class="map" viewBox="0 0 560 382" role="img" aria-label="Zone map, right policy"></svg>
+  </article>
+</section>
+<div class="diff" id="diff"></div>
+<div class="legend" id="map-legend"></div>
+<p class="note help" id="step-help"><b>Keys:</b> Space = start / pause, N = one step, R = reset. Step numbering: steps are numbered from 0, as in the scenario definitions (TUNING's spike starts at step 80). "Last completed step 94" means 95 steps have been simulated; maps, charts, the intelligence panel and the log all use the same numbers.</p>
+
+<section class="panel" aria-label="All policies in this run">
+  <h2>All policies in this run</h2>
+  <p class="note" id="identical"></p>
+  <div class="scroll"><table id="cmp"></table></div>
+  <p class="note" id="recorded-note"></p>
+</section>
+
+<section class="panel" aria-label="Charts">
+  <div class="panel-title"><h2>Over time</h2><label class="inline">Focused policy<select id="focus"></select></label></div>
+  <div class="grid2">
+    <figure><figcaption>Demand per step, all zones (shocks marked)</figcaption><div id="c-demand" class="chart"></div></figure>
+    <figure><figcaption>Cumulative unmet requests, every policy in the run, and the clairvoyant reference</figcaption><div id="c-unmet" class="chart"></div><p class="note" id="oracle-note"></p></figure>
+    <figure><figcaption id="cap-fleet">Vehicles per zone now, focused policy</figcaption><div id="c-fleet" class="chart"></div></figure>
+    <figure><figcaption>Movement history: vehicle trips started per step</figcaption><div id="c-moves" class="chart"></div></figure>
+  </div>
+</section>
+
+<section class="panel" id="intel" aria-label="Intelligence panel">
+  <div class="panel-title"><h2 id="intel-title">Intelligence panel</h2>
+    <div class="row tight">
+      <label class="inline">Policy<select id="intel-policy"></select></label>
+      <label class="inline">Zone<select id="zone"></select></label>
+    </div>
+  </div>
+  <p class="note" id="intel-note"></p>
+  <div id="intel-none" hidden></div>
+  <div id="intel-body">
+    <div class="grid2">
+      <div><h3>Why this move <span class="tag">generated from the numbers below</span></h3><ul id="why" class="why"></ul></div>
+      <div><h3>Running calibration <span class="tag">computed from this run</span></h3><div id="calib"></div></div>
+    </div>
+    <h3 id="intel-zones-title">Per zone</h3>
+    <div class="scroll"><table id="intel-zones"></table></div>
+    <div class="grid2">
+      <figure><figcaption id="cap-fc">Forecast, interval and realised demand</figcaption><div id="c-fc-history" class="chart"></div></figure>
+      <div><h3>Coordinator decisions at this step</h3><div id="decisions"></div></div>
+    </div>
+    <div id="cusum-block" hidden>
+      <h3>CUSUM change detection (A1_cd only)</h3>
+      <div class="grid2"><figure><figcaption>Upward CUSUM statistic per zone and the alarm threshold</figcaption><div id="c-cusum" class="chart"></div></figure><div id="alarms"></div></div>
+    </div>
+    <details id="pipeline-detail" class="debug">
+      <summary>Pipeline detail for one zone (quantiles, ACI, bids)</summary>
+      <div class="row tight"><label class="inline">Look ahead<select id="ahead"></select></label></div>
+      <ol class="pipeline" id="pipeline"></ol>
+      <div class="grid2">
+        <figure><figcaption>Forecast arrivals for the selected zone: mean and 80% interval by steps ahead</figcaption><div id="c-forecast" class="chart"></div></figure>
+        <figure><figcaption>Value of the u-th vehicle: probability that it has a request to serve</figcaption><div id="c-bids" class="chart"></div></figure>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="panel" id="results" aria-label="Stored results">
+  <h2>What the stored 30-seed results show (not this one run)</h2>
+  <p class="banner warn" id="r-backend-note" hidden></p>
+  <p class="note" id="r-snapshot" hidden></p>
+  <p class="note">Read from the stored result files when the page loads. Each table names its file, backend and seeds. No number in this section is typed into the page.</p>
+  <h3>A1 against each baseline, per scenario</h3>
+  <div class="scroll"><table id="r-scen"></table></div>
+  <p class="note src" id="r-scen-src"></p>
+  <h3>Headroom to the clairvoyant Oracle</h3>
+  <div class="scroll"><table id="r-oracle"></table></div>
+  <p class="note src" id="r-oracle-src"></p>
+  <div class="scroll"><table id="r-oracle-b"></table></div>
+  <p class="note src" id="r-oracle-b-src"></p>
+  <h3>Day 4 early-warning study (A2; not part of this demonstration)</h3>
+  <div class="scroll"><table id="r-day4"></table></div>
+  <div id="r-fa"></div>
+  <p class="note src" id="r-day4-src"></p>
+  <details id="claims">
+    <summary>What this does and doesn't show</summary>
+    <div class="grid2"><div><h3>Supported by these results</h3><ul id="claims-ok"></ul></div><div><h3>Not supported: do not claim</h3><ul id="claims-no"></ul></div></div>
+    <p class="note" id="claims-scope"></p>
+    <ul class="caveats">
+      <li>Most of A1's difference from A0 comes from not sending idle vehicles home (A0_none does the same).</li>
+      <li>A1 rarely repositions with its frozen move penalty; many runs show no A1 repositioning at all.</li>
+      <li>TUNING is the scenario A1 was tuned on (with different seeds); the others were held out.</li>
+      <li>A1_cd (Poisson CUSUM change detection) is a separate variant; A2 is not part of this demonstration and never runs together with CUSUM. BOCPD was not implemented.</li>
+      <li>Coordinator unit prices are approximate outputs, not dual variables and never planning inputs.</li>
+    </ul>
+  </details>
+</section>
+
+<footer class="foot debug">Synthetic demand, illustrative parameters. Every number on this page comes from the local simulation server or a saved session; nothing is loaded from the internet.</footer>
+
+<div id="tip" role="status" hidden></div>
+<script src="js/charts.js"></script>
+<script src="js/map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
