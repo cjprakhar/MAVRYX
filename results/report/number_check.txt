@@ -1,0 +1,12 @@
+numbers checked: 2158
+unmatched: 3
+
+line 255: 359    | | LONG_HORIZON_REPEATED | Held-out, **600 steps** | SPIKE E ×8 (80–119), SPIKE B ×8 (220–259), COLLAPSE A, C ×0.1 (300–359), SPIKE G ×8 (380
+line 255: 419    | | LONG_HORIZON_REPEATED | Held-out, **600 steps** | SPIKE E ×8 (80–119), SPIKE B ×8 (220–259), COLLAPSE A, C ×0.1 (300–359), SPIKE G ×8 (380
+line 255: 529    | | LONG_HORIZON_REPEATED | Held-out, **600 steps** | SPIKE E ×8 (80–119), SPIKE B ×8 (220–259), COLLAPSE A, C ×0.1 (300–359), SPIKE G ×8 (380
+
+Recomputed from results/day2_metrics_rerun_ortools.csv (per-run file, not in the strict corpus):
+GreedyDemand TUNING 24.60, LARGER_SPIKE 44.83, LONG_HORIZON_REPEATED 59.47
+GreedyDemand worst in every scenario: True
+max |A1_noReliability or A1_noQuantiles - A1| = 1.03
+A1_horizon1 == A0_none run for run (unmet): True

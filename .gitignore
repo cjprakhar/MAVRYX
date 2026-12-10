@@ -5,3 +5,10 @@ __pycache__/
 # local virtual environments (never committed)
 .venv/
 .venv-*/
+
+# interactive prototype: generated at run time or by the bundle builder (never committed)
+prototype/logs/
+prototype/run/
+prototype/wheelhouse/
+prototype/dist/
+# (no global *.log rule: results/*.log and results/day4_eval/logs/*.log are historical outputs and stay tracked)

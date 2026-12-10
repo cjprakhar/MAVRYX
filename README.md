@@ -95,8 +95,8 @@ start .\results\day4b_replay.html
 `--output-dir` where one exists. `run_day4.py tune` refuses to run because the configuration is frozen.
 
 ```powershell
-& $py run_day4.py eval       # evaluation seeds 0-29. NOT YET RUN - see "Open items" first
-& $py run_day4.py fa_sweep   # exploratory false-alarm sweep. NOT YET RUN
+& $py run_day4.py eval       # evaluation seeds 0-29. Already run (6 Dec 2026) with results/day4_eval/scripts/run_eval.py; outputs in results/day4_eval/ [corrected 8 Dec 2026, results/errata.md]
+& $py run_day4.py fa_sweep   # exploratory false-alarm sweep. Already run (6 Dec 2026) by the same script: results/day4_eval/day4_false_alarm_sweep.md [corrected 8 Dec 2026]
 & $py run_day4.py report     # needs the eval output
 ```
 
@@ -108,14 +108,14 @@ start .\results\day4b_replay.html
 | Day 3 change detection, misspecified demand (partly exploratory), robustness | `results/day3_summary.md` | Detection works but gives no measurable unmet-demand gain. |
 | Day 4 estimator calibration (tuning seeds) | `results/day4_calibration_summary.csv` | Brier skill at k = 6 on random schedules: up to 0.28 (clean), at most 0.06 (moderate), at most 0.01 (poor); on the TUNING scenario lower, sometimes below zero. |
 | Day 4 A2 parameter tuning (tuning seeds 1000-1029) | `results/day4_tuning_log.csv` | Selected A2: 19.47 unmet, vs A1 20.30 and Oracle 15.17. **Selected on these same seeds, no confidence interval: not evidence that A2 is better.** |
-| Day 4 pre-registered evaluation (seeds 0-29) | none | **Not run.** |
+| Day 4 pre-registered evaluation (seeds 0-29) | `results/day4_eval/day4_hypothesis_evaluation.md`, `results/day4_summary.md` | Run 6 Dec 2026, after the hypotheses were committed (0e54504); NetworkX primary, OR-Tools sensitivity, 6300 runs per backend. H1 (A2 vs A1) and H3 (A2 vs Nominal_warn) **inconclusive** on both backends; H2 (false alarms cost extra trips and unmet requests) and H4 (lead-0 sanity check) supported. The exploratory false-alarm sweep was run too. [corrected 8 Dec 2026, results/errata.md] |
 | Day 4B simulated reviewers (**exploratory**, seeds 0-29) | `results/day4b_review_table.csv` | Approve-all is identical to no review. On TUNING, rejecting low-confidence moves did not reduce unmet demand; on LARGER_SPIKE it changed it by about -1 request per run, with intervals mostly touching zero. |
 | Day 4B replay (one run, illustrative) | `results/day4b_replay.html` | An example, not an evaluation. |
 
 ## Open items and known limitations
 
-* The Day 4 evaluation on seeds 0-29 and the false-alarm sweep have not been run. `run_day4.py` refers to
-  `results/day4_hypotheses.md`, which is not in the repository; write the hypotheses **before** running.
+* The Day 4 evaluation on seeds 0-29 and the false-alarm sweep were run on 6 Dec 2026 (`results/day4_eval/`), after
+  the hypotheses were committed in `results/day4_hypotheses.md` (0e54504). [corrected 8 Dec 2026, results/errata.md]
 * `a2_frozen_config_v1.json` records "A2 (selected)" = 19.533 tuning-seed unmet, but its own tuning log and a
   re-run both give 19.467 (networkx). The cause is unknown. The other recorded values reproduce exactly, and
   the selected parameters match the log. With OR-Tools the same A2 configuration gives 19.867.
@@ -397,7 +397,7 @@ A1 beats A0 significantly in 4/7 scenarios, but ties A0_none in 6/7 (loses in LA
 |---|---|
 | 1 Reproducibility | Day-2 re-run on OR-Tools 9.15 is identical in all 2,100 cells (the stored run used OR-Tools). OR-Tools vs networkx give different plans in 120/210 planner cells (tie-breaking; aggregate effect within noise; A1 differs in 1/70). Backend/version/Python recorded per episode; explicit backend, no silent fallback; `requirements.txt` pinned; `ENVIRONMENT.md`. |
 | 2 Move-penalty diagnostic | On tuning seeds A1 makes ~1.5 repositioning trips/run (almost A0_none) and ties it; the Day-2 loss in LARGER_SPIKE is a few trips changing trajectories. No hyperparameter changed, no v2 file. |
-| 3 Change detection (NEW) | Poisson CUSUM; spike delay 1.6-7.4 steps (100% detected), 0.4 false alarms/100 steps on no-shock data; **no gain** in unmet or adaptation (Nominal_cd is worse than NominalPlanner on TUNING). Diagnostic: *perfect* instantaneous detection recovers only ~10% of the Oracle gap (19.90 vs A0_none 20.47 vs Oracle 14.97) - ~90% of the headroom is foresight. Frozen in `results/a1_frozen_config_v3.json`. |
+| 3 Change detection (NEW) | Poisson CUSUM; spike delay 1.6-7.4 steps (100% detected), 0.4 false alarms/100 steps on no-shock data; **no gain** in unmet or adaptation (Nominal_cd is worse than NominalPlanner on TUNING). Diagnostic (tuning seeds 1000-1029, OR-Tools): a planner told the true current rate (no foresight) recovers about 8.5% of the A0_none-to-Oracle gap at the Oracle's own move cost 0.1 (20.00 vs A0_none 20.47 vs full Oracle 14.97); 19.90, about 10%, is the best of four move costs. The rest of the gap also includes the Oracle's knowledge of the realised Poisson noise, so it is not all shock anticipation. [corrected 8 Dec 2026, results/errata.md] Frozen in `results/a1_frozen_config_v3.json`. |
 | 4 Misspecified demand (**EXPLORATORY, post-hoc**) | OVERDISPERSED / BURSTY / NOISY_RATE: A1, A1_noACI, A1_cd tie NominalPlanner and A0_none; the hypothesis "calibration helps when the model is wrong" is not supported. |
 | 5 Robustness | Fleet 14/20/26, travel x0.7/x1.3, max_wait 3/4/6: ranking stable; A1 beats A0_none significantly only at travel x1.3. |
 | 6 Framing | `results/day3_summary.md` sections 7-10. The abstract text was not available to me; mapping uses the claims implied by the task/README. |
@@ -419,3 +419,60 @@ python headroom_exploratory.py                        # Stage 4 headroom (A0 vs 
 python make_day3_md.py                                # results/day3_summary.md (tables from the CSVs)
 python make_replay.py                                 # Stage 7 figure
 ```
+
+---
+
+# Interactive prototype (added 8 Dec 2026)
+
+A browser demonstration of the research code for the Techfest finals. A local Python server
+(`prototype/server.py`) steps the **unchanged** simulator, policies and coordinator. A page in the
+browser shows the zones, the ambulances, each policy's unmet requests and repositioning moves as they
+happen, and a panel with the stored 30-seed results and their intervals. Several policies (A0, A0_none,
+NominalPlanner, A1, A1_cd, and the clairvoyant Oracle as a reference) run in lock-step on one shared demand
+trace. Recorded sessions replay saved runs without any solver. Details: `prototype/README.md`. Demo-day
+checklist and recovery steps: **`prototype/RUNBOOK_demo.md`**.
+
+## Commands (Windows, from the project root)
+
+| Task | Command |
+|---|---|
+| Start (opens the browser; port 8765 or the next free one) | `start_demo.bat` (presenter mode: `start_demo.bat --present`), or `python -m prototype` |
+| Stop / restart | `demo_stop.bat` / `demo_restart.bat` |
+| Self-check (about 15–20 s, must end with `RESULT: PASS`) | `demo_selfcheck.bat`, or `python -m prototype.selfcheck` |
+| Recorded mode (saved sessions only, no solver, no numpy) | `demo_recorded.bat`, or `python -m prototype --recorded` |
+| Offline install on a new laptop, from the bundle's `wheelhouse/` | `demo_install_offline.bat` (`demo_install_offline.bat tests` also installs pytest) |
+| Build the offline bundle (ZIP in `prototype/dist/`, not committed) | `python -m prototype.make_bundle` |
+| Pre-existing research tests | `python -m pytest tests --ignore-glob="*test_prototype*"` |
+| Prototype tests (headless Edge or Chrome needed for the browser tests) | `python -m pytest tests/test_prototype*.py` |
+| Soak tests (about 5 min; skipped unless enabled) | set `MAVRYX_SOAK=1`, then `python -m pytest tests/test_prototype_soak.py` |
+| Parity against the stored evaluation (42 cells) | `python -m prototype.parity` (`--backend networkx` for the fallback solver) |
+
+Generated files go to `prototype/logs/`, `prototype/run/`, `prototype/wheelhouse/` and `prototype/dist/`.
+They are not committed (see `.gitignore`).
+
+## Scope (what the prototype does and does not show)
+
+The prototype **displays** the research results. It is not new evidence. Every run is a simulation with
+synthetic demand; no real data is used. The page's results panel quotes only the stored evaluation, from
+`results/final_tables.md`:
+
+- A1 had significantly fewer unmet requests than the return-home baseline A0 in 4 of 7 scenarios (paired 95% bootstrap CI, 30 seeds, Day 3 table) and tied in 3. COLLAPSE is borderline: its lower bound is 0.00-0.07 depending on the bootstrap draw (`results/bootstrap_sensitivity.md`).
+- Against no repositioning (A0_none) and against a nominal-forecast planner, it tied in 6 of 7 and lost in 1.
+- The pre-set success criterion was met in 2 of 7 scenarios.
+
+A single live run can go either way. Change detection is a Poisson CUSUM (A1_cd); BOCPD was not implemented.
+Early warning (A2, Day 4) is not part of the demonstration, and A2 and A1_cd never run together. The per-zone
+prices shown are approximate unit prices output by the coordinator, not exact dual prices and not a planning
+input. The Oracle is a clairvoyant benchmark, not a guaranteed lower bound. Fairness objectives and
+real-data (NYC taxi) replay were not built.
+
+Stored live runs were made with OR-Tools 9.15.6755. If OR-Tools cannot load, the page says
+"SOLVER FALLBACK" and uses NetworkX. A NetworkX run can then end a few units away from the stored values:
+32 of 42 parity cells matched exactly, against 42 of 42 with OR-Tools.
+
+**Corrections to earlier sections of this file.** Wrong statements in the sections above were corrected in
+place on 8 Dec 2026 and are marked "[corrected 8 Dec 2026]": Day 4 "not run", and the "~90% is foresight"
+diagnostic. Every erratum, with the original wording and the stored evidence, is in **`results/errata.md`**. The
+historical reports in `results/` are left unchanged.
+- Every number to quote, with its source, is in **`results/final_tables.md`** (machine-readable: `results/final_numbers.json`).
+- Wording problems and conflicting values are listed in `results/claims_audit.md` and `results/consistency_report.md`.

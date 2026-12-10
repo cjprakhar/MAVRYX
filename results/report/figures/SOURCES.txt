@@ -1,0 +1,6 @@
+fig01_a1_vs_baselines_forest.png: results/day3_7scen_table.csv (rows policy=A1) | 5,000 resamples, rng 99. Filled marker = CI excludes 0. COLLAPSE vs A0 and LARGER_SPIKE vs A0_none are borderline (results/bootstrap_sensitivity.md).
+fig02_unmet_by_policy_with_oracle.png: results/day3_7scen_table.csv (column unmet) | Oracle = clairvoyant benchmark (hatched), not a deployable policy and not a guaranteed lower bound per seed. LONG_HORIZON has 600 steps, the others 200.
+fig03_cusum_detection.png: results/day3_detection.csv (rows policy=A1_cd) | Poisson CUSUM, frozen in results/a1_frozen_config_v3.json; OR-Tools, evaluation seeds 0-29. Collapse branch disabled.
+fig04_day4_lead_time_a2_vs_a1.png: results/day4_eval/{networkx,ortools}/day4_lead_time_table.csv (scenario POOLED_4_SHOCK) | Evaluation seeds 0-29, 5,000 resamples, seed 2026, no multiplicity correction; only moderate lead 5 was preregistered.
+fig05_false_alarm_sweep.png: results/day4_eval/{networkx,ortools}/day4_fa_sweep_table.csv | EXPLORATORY: clean preset, lead 5, estimator refitted per rate; seeds 0-29. The H2 test itself is in day4_hypotheses_results.csv.
+fig06_day4b_simulated_reviewers.png: results/day4b_review_table.csv (policy A1) | EXPLORATORY; scripted reviewers, not humans; NetworkX 3.6.1; seeds 0-29.
