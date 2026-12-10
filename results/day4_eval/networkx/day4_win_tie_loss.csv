@@ -1,0 +1,29 @@
+policy,reference,group,WIN,tie,LOSS
+A2,A0_none,NO_SHOCK,1,11,0
+A2,A0_none,shock scenarios,2,42,4
+A2,A1,NO_SHOCK,1,11,0
+A2,A1,shock scenarios,3,45,0
+A2,A1_cd,NO_SHOCK,1,11,0
+A2,A1_cd,shock scenarios,3,45,0
+A2,NominalPlanner,NO_SHOCK,0,12,0
+A2,NominalPlanner,shock scenarios,0,39,9
+A2,Nominal_warn,NO_SHOCK,0,12,0
+A2,Nominal_warn,shock scenarios,1,43,4
+Nominal_warn,A0_none,NO_SHOCK,0,12,0
+Nominal_warn,A0_none,shock scenarios,7,41,0
+Nominal_warn,A1,NO_SHOCK,0,12,0
+Nominal_warn,A1,shock scenarios,8,40,0
+Nominal_warn,A1_cd,NO_SHOCK,0,12,0
+Nominal_warn,A1_cd,shock scenarios,7,41,0
+Nominal_warn,NominalPlanner,NO_SHOCK,0,8,4
+Nominal_warn,NominalPlanner,shock scenarios,0,43,5
+RiskHeuristic,A0_none,NO_SHOCK,0,12,0
+RiskHeuristic,A0_none,shock scenarios,3,44,1
+RiskHeuristic,A1,NO_SHOCK,0,12,0
+RiskHeuristic,A1,shock scenarios,11,36,1
+RiskHeuristic,A1_cd,NO_SHOCK,0,12,0
+RiskHeuristic,A1_cd,shock scenarios,4,43,1
+RiskHeuristic,NominalPlanner,NO_SHOCK,0,12,0
+RiskHeuristic,NominalPlanner,shock scenarios,0,37,11
+RiskHeuristic,Nominal_warn,NO_SHOCK,0,12,0
+RiskHeuristic,Nominal_warn,shock scenarios,1,42,5

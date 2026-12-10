@@ -1,0 +1,2829 @@
+{
+ "_meta": {
+  "built": "2026-12-08 21:33:25",
+  "git_head": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+  "generator": "results/scripts/make_final_numbers.py (tables: results/scripts/make_final_tables.py)",
+  "version": "Step 7 (8 Dec 2026); first version Step 6 (8 Dec 2026), see 'changes_since_step6'",
+  "tree_clean": false,
+  "rule": "Every value is read from the stored file named in its 'source' (or computed directly from it, as stated). Unmet = unmet requests including pending at the end of a run, mean over 30 paired seeds unless stated. Sign: diff = reference - A1, so POSITIVE means A1 had FEWER unmet requests. WIN/tie/LOSS = 95% paired percentile bootstrap interval entirely above 0 / containing 0 / below 0.",
+  "do_not_mix": "OR-Tools and NetworkX numbers are kept in separate fields; test counts are per suite.",
+  "sources_read": [
+   "results/bootstrap_sensitivity.csv",
+   "results/day2_a1_vs_a0none.csv",
+   "results/day2_a1_vs_h1.csv",
+   "results/day2_metrics_rerun_ortools.csv",
+   "results/day2_success.csv",
+   "results/day3_7scen_table.csv",
+   "results/day3_combined_7scen.csv",
+   "results/day3_detection.csv",
+   "results/day3_noshock_metrics.csv",
+   "results/day4_calibration_summary.csv",
+   "results/day4_eval/networkx/day4_eval_metrics.csv",
+   "results/day4_eval/networkx/day4_hypotheses_results.csv",
+   "results/day4_eval/networkx/day4_lead_time_table.csv",
+   "results/day4_eval/networkx/day4_means.csv",
+   "results/day4_eval/networkx/day4_win_tie_loss.csv",
+   "results/day4_eval/ortools/day4_eval_metrics.csv",
+   "results/day4_eval/ortools/day4_hypotheses_results.csv",
+   "results/day4_eval/ortools/day4_lead_time_table.csv",
+   "results/day4_eval/ortools/day4_means.csv",
+   "results/day4_eval/ortools/day4_win_tie_loss.csv",
+   "results/diag_current_rate_tuningseeds.csv",
+   "results/headroom.csv",
+   "results/day4_summary.md",
+   "results/a2_frozen_config_v1.json",
+   "prototype/logs/benchmark_*_20261208.md",
+   "prototype/logs/parity_*.json"
+  ],
+  "source_sha256_lf": {
+   "results/bootstrap_sensitivity.csv": "0c2f85643c3059bd",
+   "results/day2_a1_vs_a0none.csv": "e903424677e712f6",
+   "results/day2_a1_vs_h1.csv": "e8c5ed88acdb0cc9",
+   "results/day2_metrics_rerun_ortools.csv": "384b53071878d73b",
+   "results/day2_success.csv": "7ab3eca93fb4b68b",
+   "results/day3_7scen_table.csv": "1fff1e5db1cb055f",
+   "results/day3_combined_7scen.csv": "1b5700794bc661c6",
+   "results/day3_detection.csv": "ccf61eea41d14cab",
+   "results/day3_noshock_metrics.csv": "0fe8c7a84079dd15",
+   "results/day4_calibration_summary.csv": "67a1a445da7919e5",
+   "results/day4_eval/networkx/day4_eval_metrics.csv": "2647a01b4053fc3e",
+   "results/day4_eval/networkx/day4_hypotheses_results.csv": "025d8e8fc04cceae",
+   "results/day4_eval/networkx/day4_lead_time_table.csv": "2a6ffe789841832d",
+   "results/day4_eval/networkx/day4_means.csv": "8f389ec298a22bb6",
+   "results/day4_eval/networkx/day4_win_tie_loss.csv": "31628b77846346e4",
+   "results/day4_eval/ortools/day4_eval_metrics.csv": "3f28497914a4e40e",
+   "results/day4_eval/ortools/day4_hypotheses_results.csv": "c3493f1cfbc67e4b",
+   "results/day4_eval/ortools/day4_lead_time_table.csv": "e54a6b6bb1afde94",
+   "results/day4_eval/ortools/day4_means.csv": "e04e9634d798a286",
+   "results/day4_eval/ortools/day4_win_tie_loss.csv": "4e6f3311b9947bb1",
+   "results/diag_current_rate_tuningseeds.csv": "be98cb8043b913b4",
+   "results/headroom.csv": "4d2a7c617928d272"
+  }
+ },
+ "seven_scenario_comparison": {
+  "source": "results/day3_7scen_table.csv (means, paired 95% bootstrap CI, 5000 resamples, rng 99, evaluation/day3_report.py); per-seed counts from results/day3_combined_7scen.csv; criterion from results/day2_success.csv (Day 2 bootstrap, evaluation/day2_report.py)",
+  "backend": "OR-Tools 9.15.6755",
+  "seeds": "evaluation 0-29",
+  "frozen_config": "results/a1_frozen_config.json",
+  "rows": [
+   {
+    "scenario": "TUNING",
+    "tuning_scenario": true,
+    "A1_unmet": 17.7,
+    "A1_reposition_trips": 1.43,
+    "vs": {
+     "A0": {
+      "ref_unmet": 20.6,
+      "diff": 2.9,
+      "ci_lo": 1.6,
+      "ci_hi": 4.27,
+      "verdict": "WIN",
+      "per_seed": {
+       "A1_fewer": 19,
+       "equal": 6,
+       "A1_more": 5
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        1.533,
+        1.6
+       ],
+       "hi_range": [
+        4.267,
+        4.3
+       ],
+       "verdicts_over_10_seeds": [
+        "WIN"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 17.97,
+      "diff": 0.27,
+      "ci_lo": -0.27,
+      "ci_hi": 0.9,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 7,
+       "equal": 18,
+       "A1_more": 5
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.3,
+        -0.267
+       ],
+       "hi_range": [
+        0.9,
+        0.9
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "NominalPlanner": {
+      "ref_unmet": 17.27,
+      "diff": -0.43,
+      "ci_lo": -1.7,
+      "ci_hi": 0.9,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 12,
+       "equal": 2,
+       "A1_more": 16
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -1.8,
+        -1.733
+       ],
+       "hi_range": [
+        0.833,
+        0.867
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": true,
+     "C1_diff": 2.9,
+     "C1_ci_lo": 1.6,
+     "C1_ci_hi": 4.27,
+     "C2_recovers_faster": true,
+     "met": true
+    }
+   },
+   {
+    "scenario": "LARGER_SPIKE",
+    "tuning_scenario": false,
+    "A1_unmet": 40.37,
+    "A1_reposition_trips": 1.3,
+    "vs": {
+     "A0": {
+      "ref_unmet": 40.2,
+      "diff": -0.17,
+      "ci_lo": -2.83,
+      "ci_hi": 2.43,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 14,
+       "equal": 2,
+       "A1_more": 14
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.801,
+        -2.733
+       ],
+       "hi_range": [
+        2.333,
+        2.4
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 39.3,
+      "diff": -1.07,
+      "ci_lo": -2.23,
+      "ci_hi": -0.03,
+      "verdict": "LOSS",
+      "per_seed": {
+       "A1_fewer": 1,
+       "equal": 23,
+       "A1_more": 6
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.267,
+        -2.233
+       ],
+       "hi_range": [
+        -0.067,
+        -0.033
+       ],
+       "verdicts_over_10_seeds": [
+        "LOSS"
+       ],
+       "verdict_stable": true,
+       "borderline": true
+      },
+      "borderline": true
+     },
+     "NominalPlanner": {
+      "ref_unmet": 39.07,
+      "diff": -1.3,
+      "ci_lo": -3.67,
+      "ci_hi": 1.03,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 13,
+       "equal": 3,
+       "A1_more": 14
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -3.767,
+        -3.733
+       ],
+       "hi_range": [
+        0.967,
+        1.033
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": false,
+     "C1_diff": -0.17,
+     "C1_ci_lo": -2.83,
+     "C1_ci_hi": 2.3,
+     "C2_recovers_faster": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "MULTI_ZONE_SIMULTANEOUS",
+    "tuning_scenario": false,
+    "A1_unmet": 15.27,
+    "A1_reposition_trips": 0.3,
+    "vs": {
+     "A0": {
+      "ref_unmet": 15.83,
+      "diff": 0.57,
+      "ci_lo": -1.03,
+      "ci_hi": 2.1,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 15,
+       "equal": 3,
+       "A1_more": 12
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -1.0,
+        -0.967
+       ],
+       "hi_range": [
+        2.101,
+        2.167
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 15.2,
+      "diff": -0.07,
+      "ci_lo": -0.47,
+      "ci_hi": 0.4,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 1,
+       "equal": 26,
+       "A1_more": 3
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.467,
+        -0.467
+       ],
+       "hi_range": [
+        0.367,
+        0.4
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "NominalPlanner": {
+      "ref_unmet": 14.4,
+      "diff": -0.87,
+      "ci_lo": -2.47,
+      "ci_hi": 0.6,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 12,
+       "equal": 1,
+       "A1_more": 17
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.467,
+        -2.433
+       ],
+       "hi_range": [
+        0.633,
+        0.667
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": false,
+     "C1_diff": 0.57,
+     "C1_ci_lo": -1.0,
+     "C1_ci_hi": 2.13,
+     "C2_recovers_faster": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "COLLAPSE",
+    "tuning_scenario": false,
+    "A1_unmet": 11.9,
+    "A1_reposition_trips": 0.3,
+    "vs": {
+     "A0": {
+      "ref_unmet": 13.43,
+      "diff": 1.53,
+      "ci_lo": 0.03,
+      "ci_hi": 3.0,
+      "verdict": "WIN",
+      "per_seed": {
+       "A1_fewer": 18,
+       "equal": 4,
+       "A1_more": 8
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        0.033,
+        0.067
+       ],
+       "hi_range": [
+        2.933,
+        2.967
+       ],
+       "verdicts_over_10_seeds": [
+        "WIN"
+       ],
+       "verdict_stable": true,
+       "borderline": true
+      },
+      "borderline": true
+     },
+     "A0_none": {
+      "ref_unmet": 11.9,
+      "diff": 0.0,
+      "ci_lo": -0.5,
+      "ci_hi": 0.4,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 3,
+       "equal": 26,
+       "A1_more": 1
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.533,
+        -0.5
+       ],
+       "hi_range": [
+        0.4,
+        0.4
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "NominalPlanner": {
+      "ref_unmet": 10.7,
+      "diff": -1.2,
+      "ci_lo": -2.2,
+      "ci_hi": -0.17,
+      "verdict": "LOSS",
+      "per_seed": {
+       "A1_fewer": 8,
+       "equal": 5,
+       "A1_more": 17
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.233,
+        -2.2
+       ],
+       "hi_range": [
+        -0.2,
+        -0.167
+       ],
+       "verdicts_over_10_seeds": [
+        "LOSS"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": false,
+     "C1_diff": 1.53,
+     "C1_ci_lo": 0.0,
+     "C1_ci_hi": 2.97,
+     "C2_recovers_faster": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "GRADUAL_DRIFT",
+    "tuning_scenario": false,
+    "A1_unmet": 37.27,
+    "A1_reposition_trips": 0.4,
+    "vs": {
+     "A0": {
+      "ref_unmet": 41.5,
+      "diff": 4.23,
+      "ci_lo": 2.1,
+      "ci_hi": 6.57,
+      "verdict": "WIN",
+      "per_seed": {
+       "A1_fewer": 20,
+       "equal": 1,
+       "A1_more": 9
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        2.033,
+        2.067
+       ],
+       "hi_range": [
+        6.5,
+        6.567
+       ],
+       "verdicts_over_10_seeds": [
+        "WIN"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 37.17,
+      "diff": -0.1,
+      "ci_lo": -0.67,
+      "ci_hi": 0.5,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 4,
+       "equal": 20,
+       "A1_more": 6
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.7,
+        -0.667
+       ],
+       "hi_range": [
+        0.533,
+        0.533
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "NominalPlanner": {
+      "ref_unmet": 36.73,
+      "diff": -0.53,
+      "ci_lo": -2.2,
+      "ci_hi": 1.27,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 11,
+       "equal": 4,
+       "A1_more": 15
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.233,
+        -2.2
+       ],
+       "hi_range": [
+        1.233,
+        1.267
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": true,
+     "C1_diff": 4.23,
+     "C1_ci_lo": 2.07,
+     "C1_ci_hi": 6.6,
+     "C2_recovers_faster": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "SHOCK_PLUS_DRIFT",
+    "tuning_scenario": false,
+    "A1_unmet": 17.43,
+    "A1_reposition_trips": 0.37,
+    "vs": {
+     "A0": {
+      "ref_unmet": 21.53,
+      "diff": 4.1,
+      "ci_lo": 2.43,
+      "ci_hi": 5.7,
+      "verdict": "WIN",
+      "per_seed": {
+       "A1_fewer": 22,
+       "equal": 1,
+       "A1_more": 7
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        2.4,
+        2.433
+       ],
+       "hi_range": [
+        5.733,
+        5.767
+       ],
+       "verdicts_over_10_seeds": [
+        "WIN"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 17.2,
+      "diff": -0.23,
+      "ci_lo": -0.53,
+      "ci_hi": 0.07,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 1,
+       "equal": 24,
+       "A1_more": 5
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.533,
+        -0.533
+       ],
+       "hi_range": [
+        0.033,
+        0.067
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": true
+      },
+      "borderline": true
+     },
+     "NominalPlanner": {
+      "ref_unmet": 16.83,
+      "diff": -0.6,
+      "ci_lo": -1.87,
+      "ci_hi": 0.63,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 13,
+       "equal": 5,
+       "A1_more": 12
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -1.867,
+        -1.833
+       ],
+       "hi_range": [
+        0.6,
+        0.633
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": true,
+     "C1_diff": 4.1,
+     "C1_ci_lo": 2.4,
+     "C1_ci_hi": 5.8,
+     "C2_recovers_faster": true,
+     "met": true
+    }
+   },
+   {
+    "scenario": "LONG_HORIZON_REPEATED",
+    "tuning_scenario": false,
+    "A1_unmet": 49.17,
+    "A1_reposition_trips": 4.3,
+    "vs": {
+     "A0": {
+      "ref_unmet": 51.07,
+      "diff": 1.9,
+      "ci_lo": -0.33,
+      "ci_hi": 4.17,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 18,
+       "equal": 1,
+       "A1_more": 11
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -0.4,
+        -0.333
+       ],
+       "hi_range": [
+        4.167,
+        4.233
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "A0_none": {
+      "ref_unmet": 48.5,
+      "diff": -0.67,
+      "ci_lo": -2.0,
+      "ci_hi": 0.67,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 10,
+       "equal": 4,
+       "A1_more": 16
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -1.967,
+        -1.9
+       ],
+       "hi_range": [
+        0.6,
+        0.633
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     },
+     "NominalPlanner": {
+      "ref_unmet": 47.9,
+      "diff": -1.27,
+      "ci_lo": -2.9,
+      "ci_hi": 0.3,
+      "verdict": "tie",
+      "per_seed": {
+       "A1_fewer": 10,
+       "equal": 6,
+       "A1_more": 14
+      },
+      "bootstrap_sensitivity": {
+       "lo_range": [
+        -2.933,
+        -2.9
+       ],
+       "hi_range": [
+        0.333,
+        0.367
+       ],
+       "verdicts_over_10_seeds": [
+        "tie"
+       ],
+       "verdict_stable": true,
+       "borderline": false
+      },
+      "borderline": false
+     }
+    },
+    "criterion": {
+     "C1_unmet_ci_excludes_0": false,
+     "C1_diff": 1.9,
+     "C1_ci_lo": -0.4,
+     "C1_ci_hi": 4.2,
+     "C2_recovers_faster": true,
+     "met": false
+    }
+   }
+  ],
+  "verdict_counts_over_7": {
+   "A0": {
+    "WIN": 4,
+    "tie": 3,
+    "LOSS": 0,
+    "borderline_cells": [
+     "COLLAPSE (WIN)"
+    ]
+   },
+   "A0_none": {
+    "WIN": 0,
+    "tie": 6,
+    "LOSS": 1,
+    "borderline_cells": [
+     "LARGER_SPIKE (LOSS)",
+     "SHOCK_PLUS_DRIFT (tie)"
+    ]
+   },
+   "NominalPlanner": {
+    "WIN": 0,
+    "tie": 6,
+    "LOSS": 1,
+    "borderline_cells": []
+   }
+  },
+  "criterion_met": {
+   "count": 2,
+   "of": 7,
+   "scenarios": [
+    "TUNING",
+    "SHOCK_PLUS_DRIFT"
+   ],
+   "rule": "C1: Day-2 paired CI of (A0 - A1) unmet excludes 0 AND C2: faster adaptation after the first shock (evaluation/day2_report.py)"
+  },
+  "note": "The criterion's C1 uses the Day 2 bootstrap (day2_success.csv): COLLAPSE has ci_lo 0.00 there, while the Day 3 table gives 0.03 (WIN). Both are random draws of the same interval (5,000 resamples, one shared generator). Under 10 fixed bootstrap seeds x 20,000 resamples COLLAPSE vs A0 is a WIN every time (lower bound 0.033-0.067), but only just (0.024 of bootstrap means <= 0). Quote '4 of 7, COLLAPSE borderline'. The criterion (2 of 7) is unaffected: COLLAPSE fails C2.",
+  "bootstrap_sensitivity": {
+   "source": "results/bootstrap_sensitivity.csv / .md (results/scripts/bootstrap_sensitivity.py; paired_bootstrap_ci, 20,000 resamples, fresh generator per cell, bootstrap seeds 0-9)",
+   "borderline_rule": "verdict changes between the 10 seeds, or a bound within 0.05 of 0",
+   "verdict_changes_between_seeds": 0,
+   "criterion_met_under_every_seed": "2 of 7 (TUNING, SHOCK_PLUS_DRIFT)"
+  }
+ },
+ "oracle_headroom": {
+  "ortools": {
+   "source": "results/day3_7scen_table.csv",
+   "backend": "OR-Tools 9.15.6755",
+   "seeds": "0-29",
+   "rows": [
+    {
+     "scenario": "TUNING",
+     "A0": 20.6,
+     "A0_none": 17.97,
+     "NominalPlanner": 17.27,
+     "A1": 17.7,
+     "Oracle": 12.5,
+     "headroom_pct_of_A0": 39.3,
+     "A1_minus_Oracle": 5.2,
+     "A1_gap_closed": 0.36,
+     "A0_none_gap_closed": 0.33
+    },
+    {
+     "scenario": "LARGER_SPIKE",
+     "A0": 40.2,
+     "A0_none": 39.3,
+     "NominalPlanner": 39.07,
+     "A1": 40.37,
+     "Oracle": 31.63,
+     "headroom_pct_of_A0": 21.3,
+     "A1_minus_Oracle": 8.73,
+     "A1_gap_closed": -0.02,
+     "A0_none_gap_closed": 0.11
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "A0": 15.83,
+     "A0_none": 15.2,
+     "NominalPlanner": 14.4,
+     "A1": 15.27,
+     "Oracle": 12.03,
+     "headroom_pct_of_A0": 24.0,
+     "A1_minus_Oracle": 3.23,
+     "A1_gap_closed": 0.15,
+     "A0_none_gap_closed": 0.17
+    },
+    {
+     "scenario": "COLLAPSE",
+     "A0": 13.43,
+     "A0_none": 11.9,
+     "NominalPlanner": 10.7,
+     "A1": 11.9,
+     "Oracle": 7.5,
+     "headroom_pct_of_A0": 44.2,
+     "A1_minus_Oracle": 4.4,
+     "A1_gap_closed": 0.26,
+     "A0_none_gap_closed": 0.26
+    },
+    {
+     "scenario": "GRADUAL_DRIFT",
+     "A0": 41.5,
+     "A0_none": 37.17,
+     "NominalPlanner": 36.73,
+     "A1": 37.27,
+     "Oracle": 33.6,
+     "headroom_pct_of_A0": 19.0,
+     "A1_minus_Oracle": 3.67,
+     "A1_gap_closed": 0.54,
+     "A0_none_gap_closed": 0.55
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "A0": 21.53,
+     "A0_none": 17.2,
+     "NominalPlanner": 16.83,
+     "A1": 17.43,
+     "Oracle": 10.5,
+     "headroom_pct_of_A0": 51.2,
+     "A1_minus_Oracle": 6.93,
+     "A1_gap_closed": 0.37,
+     "A0_none_gap_closed": 0.39
+    },
+    {
+     "scenario": "LONG_HORIZON_REPEATED",
+     "A0": 51.07,
+     "A0_none": 48.5,
+     "NominalPlanner": 47.9,
+     "A1": 49.17,
+     "Oracle": 35.23,
+     "headroom_pct_of_A0": 31.0,
+     "A1_minus_Oracle": 13.93,
+     "A1_gap_closed": 0.12,
+     "A0_none_gap_closed": 0.16
+    }
+   ],
+   "gap_closed_definition": "(A0 - policy) / (A0 - Oracle), from the means"
+  },
+  "networkx_day4": {
+   "source": "results/day4_eval/networkx/day4_means.csv",
+   "backend": "NetworkX 3.6.1",
+   "seeds": "0-29",
+   "scenarios": "4 shock scenarios of the Day 4 design only",
+   "rows": [
+    {
+     "scenario": "TUNING",
+     "A0": 20.6,
+     "A1": 17.57,
+     "Oracle": 12.97
+    },
+    {
+     "scenario": "LARGER_SPIKE",
+     "A0": 40.2,
+     "A1": 40.37,
+     "Oracle": 31.77
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "A0": 15.83,
+     "A1": 15.3,
+     "Oracle": 11.77
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "A0": 21.53,
+     "A1": 17.43,
+     "Oracle": 9.93
+    }
+   ]
+  },
+  "ortools_day4_check": {
+   "source": "results/day4_eval/ortools/day4_means.csv",
+   "rows": [
+    {
+     "scenario": "TUNING",
+     "Oracle": 12.5
+    },
+    {
+     "scenario": "LARGER_SPIKE",
+     "Oracle": 31.63
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "Oracle": 12.03
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "Oracle": 10.5
+    }
+   ],
+   "note": "equals the Day 3 OR-Tools Oracle; 120 of 120 cells identical run for run (results/day4_eval/day4_backend_comparison.md)"
+  },
+  "reconciliation": "results/oracle_reconciliation.md (the five TUNING Oracle values 12.50 / 12.97 / 12.67 / 14.97 / 15.17: source, solver, seeds, use)",
+  "superseded": {
+   "source": "results/headroom.csv",
+   "note": "Day 2 Stage A check before the Oracle move cost was frozen (move cost 0.03); no solver recorded; TUNING Oracle 12.67 could not be reproduced (results/day4_summary.md stage 0). The whole file is superseded, not only TUNING (e.g. LARGER_SPIKE 30.73 vs 31.63). Not to be quoted.",
+   "TUNING_Oracle": 12.67
+  },
+  "caveat": "The Oracle is a clairvoyant heuristic planner, not a guaranteed lower bound per seed."
+ },
+ "day3": {
+  "backend": "OR-Tools 9.15.6755",
+  "seeds": "evaluation 0-29",
+  "detector_config": "results/a1_frozen_config_v3.json",
+  "detection": {
+   "source": "results/day3_detection.csv (identical for A1_cd and Nominal_cd)",
+   "rows": [
+    {
+     "scenario": "TUNING",
+     "false_alarms_per_100_steps_all_zones": 0.17,
+     "detections_per_run": 3.17,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 2.23,
+     "spike_delay_median": 2.0,
+     "ramp_detected_frac": 0.97,
+     "ramp_delay_mean": 40.48
+    },
+    {
+     "scenario": "LARGER_SPIKE",
+     "false_alarms_per_100_steps_all_zones": 0.35,
+     "detections_per_run": 2.0,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 1.6,
+     "spike_delay_median": 2.0,
+     "ramp_detected_frac": null,
+     "ramp_delay_mean": null
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "false_alarms_per_100_steps_all_zones": 0.37,
+     "detections_per_run": 3.83,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 6.8,
+     "spike_delay_median": 6.0,
+     "ramp_detected_frac": null,
+     "ramp_delay_mean": null
+    },
+    {
+     "scenario": "COLLAPSE",
+     "false_alarms_per_100_steps_all_zones": 0.18,
+     "detections_per_run": 5.63,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 7.37,
+     "spike_delay_median": 7.0,
+     "ramp_detected_frac": null,
+     "ramp_delay_mean": null
+    },
+    {
+     "scenario": "GRADUAL_DRIFT",
+     "false_alarms_per_100_steps_all_zones": 0.18,
+     "detections_per_run": 4.77,
+     "spike_detected_frac": null,
+     "spike_delay_mean": null,
+     "spike_delay_median": null,
+     "ramp_detected_frac": 0.68,
+     "ramp_delay_mean": 49.2
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "false_alarms_per_100_steps_all_zones": 0.2,
+     "detections_per_run": 3.7,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 5.83,
+     "spike_delay_median": 6.0,
+     "ramp_detected_frac": 1.0,
+     "ramp_delay_mean": 41.6
+    },
+    {
+     "scenario": "LONG_HORIZON_REPEATED",
+     "false_alarms_per_100_steps_all_zones": 0.4,
+     "detections_per_run": 7.77,
+     "spike_detected_frac": 1.0,
+     "spike_delay_mean": 2.91,
+     "spike_delay_median": 2.0,
+     "ramp_detected_frac": 1.0,
+     "ramp_delay_mean": 42.43
+    }
+   ],
+   "collapse": "collapse branch disabled: 0% detected (COLLAPSE_detected_frac 0.0)"
+  },
+  "no_shock_false_alarms": {
+   "source": "results/day3_noshock_metrics.csv (A1_cd rows)",
+   "runs": 30,
+   "per_100_steps_all_zones": 0.4,
+   "per_run": 0.8,
+   "runs_with_at_least_one": 20
+  },
+  "effect_on_unmet": {
+   "rows": [
+    {
+     "scenario": "TUNING",
+     "A1": 17.7,
+     "A1_cd": 17.87,
+     "A1_minus_A1_cd": -0.17,
+     "ci_lo": -0.53,
+     "ci_hi": 0.1,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 17.27,
+     "Nominal_cd": 18.47,
+     "NominalPlanner_minus_Nominal_cd": -1.2,
+     "nom_ci_lo": -2.0,
+     "nom_ci_hi": -0.47,
+     "verdict_Nominal_cd": "LOSS"
+    },
+    {
+     "scenario": "LARGER_SPIKE",
+     "A1": 40.37,
+     "A1_cd": 40.2,
+     "A1_minus_A1_cd": 0.17,
+     "ci_lo": -0.5,
+     "ci_hi": 1.0,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 39.07,
+     "Nominal_cd": 38.17,
+     "NominalPlanner_minus_Nominal_cd": 0.9,
+     "nom_ci_lo": -0.5,
+     "nom_ci_hi": 2.37,
+     "verdict_Nominal_cd": "tie"
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "A1": 15.27,
+     "A1_cd": 15.03,
+     "A1_minus_A1_cd": 0.23,
+     "ci_lo": 0.0,
+     "ci_hi": 0.53,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 14.4,
+     "Nominal_cd": 14.97,
+     "NominalPlanner_minus_Nominal_cd": -0.57,
+     "nom_ci_lo": -1.3,
+     "nom_ci_hi": 0.13,
+     "verdict_Nominal_cd": "tie"
+    },
+    {
+     "scenario": "COLLAPSE",
+     "A1": 11.9,
+     "A1_cd": 12.03,
+     "A1_minus_A1_cd": -0.13,
+     "ci_lo": -0.43,
+     "ci_hi": 0.13,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 10.7,
+     "Nominal_cd": 11.7,
+     "NominalPlanner_minus_Nominal_cd": -1.0,
+     "nom_ci_lo": -2.1,
+     "nom_ci_hi": 0.0,
+     "verdict_Nominal_cd": "tie"
+    },
+    {
+     "scenario": "GRADUAL_DRIFT",
+     "A1": 37.27,
+     "A1_cd": 37.03,
+     "A1_minus_A1_cd": 0.23,
+     "ci_lo": -0.17,
+     "ci_hi": 0.7,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 36.73,
+     "Nominal_cd": 36.5,
+     "NominalPlanner_minus_Nominal_cd": 0.23,
+     "nom_ci_lo": -1.43,
+     "nom_ci_hi": 1.9,
+     "verdict_Nominal_cd": "tie"
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "A1": 17.43,
+     "A1_cd": 17.07,
+     "A1_minus_A1_cd": 0.37,
+     "ci_lo": 0.0,
+     "ci_hi": 1.0,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 16.83,
+     "Nominal_cd": 16.77,
+     "NominalPlanner_minus_Nominal_cd": 0.07,
+     "nom_ci_lo": -1.0,
+     "nom_ci_hi": 1.1,
+     "verdict_Nominal_cd": "tie"
+    },
+    {
+     "scenario": "LONG_HORIZON_REPEATED",
+     "A1": 49.17,
+     "A1_cd": 48.9,
+     "A1_minus_A1_cd": 0.27,
+     "ci_lo": -0.73,
+     "ci_hi": 1.23,
+     "verdict_A1_cd": "tie",
+     "NominalPlanner": 47.9,
+     "Nominal_cd": 47.7,
+     "NominalPlanner_minus_Nominal_cd": 0.2,
+     "nom_ci_lo": -1.27,
+     "nom_ci_hi": 1.6,
+     "verdict_Nominal_cd": "tie"
+    }
+   ],
+   "source_A1_cd_vs_A1": "computed in Step 6 from results/day3_combined_7scen.csv with evaluation.metrics.paired_bootstrap_ci (5000 resamples, rng seed 99); this interval is NOT in a stored file",
+   "source_Nominal_cd": "results/day3_7scen_table.csv (row Nominal_cd, vs_NominalPlanner)",
+   "sign": "positive = the change-detection variant had fewer unmet requests"
+  },
+  "diagnostic_current_rate": {
+   "source": "results/diag_current_rate_tuningseeds.csv",
+   "scenario": "TUNING",
+   "seeds": "tuning seeds 1000-1029 (30 seeds), NOT the evaluation seeds",
+   "backend": "OR-Tools 9.15.6755 (per day4_summary.md stage 0)",
+   "means": {
+    "A0": 22.93,
+    "A0_none": 20.47,
+    "A1": 20.37,
+    "CROracle(mc=0.05)": 19.9,
+    "CROracle(mc=0.1)": 20.0,
+    "CROracle(mc=0.25)": 19.9,
+    "CROracle(mc=0.5)": 20.63,
+    "NominalPlanner": 20.3,
+    "Oracle": 14.97
+   },
+   "current_rate_oracle_variants": "CROracle(mc=...) = a planner told the TRUE CURRENT rate (no foresight), run at four move costs; the full Oracle uses move cost 0.1",
+   "share_of_A0none_to_Oracle_gap_recovered": {
+    "CROracle(mc=0.05)": 0.103,
+    "CROracle(mc=0.1)": 0.085,
+    "CROracle(mc=0.25)": 0.103,
+    "CROracle(mc=0.5)": -0.03
+   },
+   "selection_note": "Day 3's 19.90 is the lowest of the four move-cost variants (mc 0.05 and 0.25). At the Oracle's own move cost (0.1) the value is 20.00, i.e. about 8.5% of the gap, not 10%.",
+   "wording": "On tuning seeds 1000-1029 (TUNING, OR-Tools), a planner told the true current rate (no foresight) recovers about 8.5% of the A0_none-to-Oracle gap at the Oracle's own move cost 0.1 (20.00 vs A0_none 20.47 vs full Oracle 14.97); 19.90 (about 10%) is the best of four move costs. The remaining gap also includes the Oracle's knowledge of the realised Poisson noise, so it must not be called shock anticipation without that caveat (results/day4_summary.md line 18; results/errata.md E1)."
+  },
+  "tuning_oracle_reconciliation": [
+   {
+    "value": 12.5,
+    "what": "Oracle, TUNING, evaluation seeds 0-29, OR-Tools, frozen move cost 0.1",
+    "source": "results/day3_7scen_table.csv; Day 4 OR-Tools re-run equal",
+    "use": "the comparable value"
+   },
+   {
+    "value": 12.97,
+    "what": "same, NetworkX (Day 4 run)",
+    "source": "results/day4_eval/networkx/day4_means.csv",
+    "use": "NetworkX only; do not mix"
+   },
+   {
+    "value": 14.97,
+    "what": "Oracle, TUNING, tuning seeds 1000-1029, OR-Tools",
+    "source": "results/diag_current_rate_tuningseeds.csv",
+    "use": "the Day 3 diagnostic only"
+   },
+   {
+    "value": 15.167,
+    "what": "Oracle, TUNING, tuning seeds 1000-1029, NetworkX",
+    "source": "results/a2_frozen_config_v1.json tuning_seed_unmet",
+    "use": "A2 tuning context only"
+   },
+   {
+    "value": 12.67,
+    "what": "Day 2 Stage A headroom check, move cost 0.03, solver not recorded",
+    "source": "results/headroom.csv",
+    "use": "superseded; not reproducible"
+   }
+  ]
+ },
+ "horizon1_ablation": {
+  "source": "results/day2_a1_vs_h1.csv (Day 2 bootstrap, evaluation/day2_report.py)",
+  "backend": "OR-Tools",
+  "seeds": "0-29",
+  "sign": "diff = A1_horizon1 - A1 (negative = horizon-1 had fewer unmet)",
+  "rows": [
+   {
+    "scenario": "TUNING",
+    "A1": 17.7,
+    "A1_horizon1": 17.97,
+    "diff": 0.27,
+    "ci_lo": -0.3,
+    "ci_hi": 0.9,
+    "verdict": "tie"
+   },
+   {
+    "scenario": "LARGER_SPIKE",
+    "A1": 40.37,
+    "A1_horizon1": 39.3,
+    "diff": -1.07,
+    "ci_lo": -2.23,
+    "ci_hi": -0.07,
+    "verdict": "horizon-1 fewer"
+   },
+   {
+    "scenario": "MULTI_ZONE_SIMULTANEOUS",
+    "A1": 15.27,
+    "A1_horizon1": 15.2,
+    "diff": -0.07,
+    "ci_lo": -0.47,
+    "ci_hi": 0.4,
+    "verdict": "tie"
+   },
+   {
+    "scenario": "COLLAPSE",
+    "A1": 11.9,
+    "A1_horizon1": 11.9,
+    "diff": 0.0,
+    "ci_lo": -0.53,
+    "ci_hi": 0.4,
+    "verdict": "tie"
+   },
+   {
+    "scenario": "GRADUAL_DRIFT",
+    "A1": 37.27,
+    "A1_horizon1": 37.17,
+    "diff": -0.1,
+    "ci_lo": -0.7,
+    "ci_hi": 0.53,
+    "verdict": "tie"
+   },
+   {
+    "scenario": "SHOCK_PLUS_DRIFT",
+    "A1": 17.43,
+    "A1_horizon1": 17.2,
+    "diff": -0.23,
+    "ci_lo": -0.53,
+    "ci_hi": 0.03,
+    "verdict": "tie"
+   },
+   {
+    "scenario": "LONG_HORIZON_REPEATED",
+    "A1": 49.17,
+    "A1_horizon1": 48.5,
+    "diff": -0.67,
+    "ci_lo": -1.93,
+    "ci_hi": 0.67,
+    "verdict": "tie"
+   }
+  ],
+  "multiple_comparisons": "uncorrected: one significant cell among 7 scenarios",
+  "identity_check": {
+   "computed_in_step6_from": "results/day2_metrics_rerun_ortools.csv",
+   "A1_horizon1_runs_identical_to_A0_none": "210 of 210",
+   "A1_horizon1_reposition_trips_total": 0,
+   "same_numbers_as": "results/day2_a1_vs_a0none.csv (every value equal)",
+   "identical_files_values": true
+  },
+  "wording": "With a one-step horizon, frozen A1 never repositions (0 trips in 210 runs) and is run-for-run identical to A0_none. The '1.07 fewer unmet in LARGER_SPIKE' is therefore the same comparison as A1 vs A0_none; it shows A1's few repositioning trips did not help there. It is not evidence for or against look-ahead (multi-step vs myopic planning), which this ablation does not test (results/errata.md E3)."
+ },
+ "day4": {
+  "design": "scenarios TUNING, LARGER_SPIKE, MULTI_ZONE_SIMULTANEOUS, SHOCK_PLUS_DRIFT, NO_SHOCK; seeds 0-29; presets clean/moderate/poor; leads 0/2/5/10; 6300 runs per backend; primary backend NetworkX, OR-Tools sensitivity; preregistration results/day4_hypotheses.md (commit 0e54504)",
+  "source_reports": "results/day4_eval/*.md",
+  "hypotheses": {
+   "networkx": [
+    {
+     "id": "H1",
+     "test": "A1 - A2 unmet, POOLED moderate lead 5",
+     "diff": 0.42,
+     "ci_lo": -0.54,
+     "ci_hi": 1.39,
+     "outcome_in_file": "not supported"
+    },
+    {
+     "id": "H3",
+     "test": "Nominal_warn - A2 unmet, POOLED moderate lead 5",
+     "diff": 0.28,
+     "ci_lo": -0.58,
+     "ci_hi": 1.14,
+     "outcome_in_file": "not supported"
+    },
+    {
+     "id": "H2a",
+     "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0",
+     "diff": 32.47,
+     "ci_lo": 28.6,
+     "ci_hi": 36.47,
+     "outcome_in_file": "holds"
+    },
+    {
+     "id": "H2b",
+     "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0",
+     "diff": 1.69,
+     "ci_lo": 0.78,
+     "ci_hi": 2.57,
+     "outcome_in_file": "holds"
+    },
+    {
+     "id": "H2",
+     "test": "H2a and H2b together",
+     "diff": null,
+     "ci_lo": null,
+     "ci_hi": null,
+     "outcome_in_file": "supported"
+    },
+    {
+     "id": "H4 clean",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4 moderate",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4 poor",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4",
+     "test": "no WIN at lead 0 in any preset",
+     "diff": null,
+     "ci_lo": null,
+     "ci_hi": null,
+     "outcome_in_file": "supported"
+    }
+   ],
+   "ortools": [
+    {
+     "id": "H1",
+     "test": "A1 - A2 unmet, POOLED moderate lead 5",
+     "diff": -0.11,
+     "ci_lo": -1.07,
+     "ci_hi": 0.84,
+     "outcome_in_file": "not supported"
+    },
+    {
+     "id": "H3",
+     "test": "Nominal_warn - A2 unmet, POOLED moderate lead 5",
+     "diff": -0.13,
+     "ci_lo": -1.01,
+     "ci_hi": 0.69,
+     "outcome_in_file": "not supported"
+    },
+    {
+     "id": "H2a",
+     "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0",
+     "diff": 31.37,
+     "ci_lo": 27.53,
+     "ci_hi": 35.37,
+     "outcome_in_file": "holds"
+    },
+    {
+     "id": "H2b",
+     "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0",
+     "diff": 1.35,
+     "ci_lo": 0.54,
+     "ci_hi": 2.16,
+     "outcome_in_file": "holds"
+    },
+    {
+     "id": "H2",
+     "test": "H2a and H2b together",
+     "diff": null,
+     "ci_lo": null,
+     "ci_hi": null,
+     "outcome_in_file": "supported"
+    },
+    {
+     "id": "H4 clean",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4 moderate",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4 poor",
+     "test": "A1 - A2 unmet, POOLED lead 0",
+     "diff": 0.0,
+     "ci_lo": 0.0,
+     "ci_hi": 0.0,
+     "outcome_in_file": "tie"
+    },
+    {
+     "id": "H4",
+     "test": "no WIN at lead 0 in any preset",
+     "diff": null,
+     "ci_lo": null,
+     "ci_hi": null,
+     "outcome_in_file": "supported"
+    }
+   ]
+  },
+  "a2_by_preset_and_lead_pooled": {
+   "networkx": [
+    {
+     "preset": "clean",
+     "lead": 0,
+     "A2": 22.67,
+     "A1": 22.67,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.45,
+     "NW_minus_A2": -1.22,
+     "ci_NW": [
+      -2.06,
+      -0.39
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "clean",
+     "lead": 2,
+     "A2": 21.95,
+     "A1": 22.67,
+     "A1_minus_A2": 0.72,
+     "ci": [
+      0.01,
+      1.44
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.93,
+     "NW_minus_A2": -0.02,
+     "ci_NW": [
+      -0.81,
+      0.79
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "clean",
+     "lead": 5,
+     "A2": 21.38,
+     "A1": 22.67,
+     "A1_minus_A2": 1.28,
+     "ci": [
+      0.53,
+      1.98
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.23,
+     "NW_minus_A2": -0.15,
+     "ci_NW": [
+      -0.94,
+      0.62
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "clean",
+     "lead": 10,
+     "A2": 21.41,
+     "A1": 22.67,
+     "A1_minus_A2": 1.26,
+     "ci": [
+      0.49,
+      2.01
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.44,
+     "NW_minus_A2": 0.03,
+     "ci_NW": [
+      -0.76,
+      0.84
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 0,
+     "A2": 22.67,
+     "A1": 22.67,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.45,
+     "NW_minus_A2": -1.22,
+     "ci_NW": [
+      -2.06,
+      -0.39
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "moderate",
+     "lead": 2,
+     "A2": 21.98,
+     "A1": 22.67,
+     "A1_minus_A2": 0.68,
+     "ci": [
+      -0.27,
+      1.62
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.32,
+     "NW_minus_A2": 0.34,
+     "ci_NW": [
+      -0.52,
+      1.21
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 5,
+     "A2": 22.24,
+     "A1": 22.67,
+     "A1_minus_A2": 0.42,
+     "ci": [
+      -0.54,
+      1.39
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.52,
+     "NW_minus_A2": 0.28,
+     "ci_NW": [
+      -0.58,
+      1.14
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 10,
+     "A2": 22.19,
+     "A1": 22.67,
+     "A1_minus_A2": 0.47,
+     "ci": [
+      -0.31,
+      1.26
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.11,
+     "NW_minus_A2": -0.08,
+     "ci_NW": [
+      -0.83,
+      0.66
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "poor",
+     "lead": 0,
+     "A2": 22.67,
+     "A1": 22.67,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.45,
+     "NW_minus_A2": -1.22,
+     "ci_NW": [
+      -2.06,
+      -0.39
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "poor",
+     "lead": 2,
+     "A2": 22.67,
+     "A1": 22.67,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.45,
+     "NW_minus_A2": -1.22,
+     "ci_NW": [
+      -2.06,
+      -0.39
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "poor",
+     "lead": 5,
+     "A2": 22.19,
+     "A1": 22.67,
+     "A1_minus_A2": 0.47,
+     "ci": [
+      -0.07,
+      1.05
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.2,
+     "NW_minus_A2": 0.01,
+     "ci_NW": [
+      -0.67,
+      0.66
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "poor",
+     "lead": 10,
+     "A2": 22.11,
+     "A1": 22.67,
+     "A1_minus_A2": 0.56,
+     "ci": [
+      -0.08,
+      1.23
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.31,
+     "NW_minus_A2": 0.2,
+     "ci_NW": [
+      -0.78,
+      1.26
+     ],
+     "vs_Nominal_warn": "tie"
+    }
+   ],
+   "ortools": [
+    {
+     "preset": "clean",
+     "lead": 0,
+     "A2": 22.69,
+     "A1": 22.69,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.89,
+     "NW_minus_A2": -0.8,
+     "ci_NW": [
+      -1.53,
+      -0.1
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "clean",
+     "lead": 2,
+     "A2": 21.83,
+     "A1": 22.69,
+     "A1_minus_A2": 0.86,
+     "ci": [
+      0.12,
+      1.57
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.7,
+     "NW_minus_A2": -0.13,
+     "ci_NW": [
+      -1.04,
+      0.79
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "clean",
+     "lead": 5,
+     "A2": 21.32,
+     "A1": 22.69,
+     "A1_minus_A2": 1.38,
+     "ci": [
+      0.65,
+      2.06
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.54,
+     "NW_minus_A2": 0.23,
+     "ci_NW": [
+      -0.67,
+      1.08
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "clean",
+     "lead": 10,
+     "A2": 21.82,
+     "A1": 22.69,
+     "A1_minus_A2": 0.87,
+     "ci": [
+      0.06,
+      1.65
+     ],
+     "vs_A1": "WIN",
+     "Nominal_warn": 21.5,
+     "NW_minus_A2": -0.33,
+     "ci_NW": [
+      -1.34,
+      0.7
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 0,
+     "A2": 22.69,
+     "A1": 22.69,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.89,
+     "NW_minus_A2": -0.8,
+     "ci_NW": [
+      -1.53,
+      -0.1
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "moderate",
+     "lead": 2,
+     "A2": 22.22,
+     "A1": 22.69,
+     "A1_minus_A2": 0.47,
+     "ci": [
+      -0.13,
+      1.12
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.02,
+     "NW_minus_A2": -0.2,
+     "ci_NW": [
+      -1.02,
+      0.7
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 5,
+     "A2": 22.8,
+     "A1": 22.69,
+     "A1_minus_A2": -0.11,
+     "ci": [
+      -1.07,
+      0.84
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.67,
+     "NW_minus_A2": -0.13,
+     "ci_NW": [
+      -1.01,
+      0.69
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "moderate",
+     "lead": 10,
+     "A2": 21.88,
+     "A1": 22.69,
+     "A1_minus_A2": 0.81,
+     "ci": [
+      -0.03,
+      1.61
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.19,
+     "NW_minus_A2": 0.31,
+     "ci_NW": [
+      -0.56,
+      1.23
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "poor",
+     "lead": 0,
+     "A2": 22.69,
+     "A1": 22.69,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.89,
+     "NW_minus_A2": -0.8,
+     "ci_NW": [
+      -1.53,
+      -0.1
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "poor",
+     "lead": 2,
+     "A2": 22.69,
+     "A1": 22.69,
+     "A1_minus_A2": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 21.89,
+     "NW_minus_A2": -0.8,
+     "ci_NW": [
+      -1.53,
+      -0.1
+     ],
+     "vs_Nominal_warn": "LOSS"
+    },
+    {
+     "preset": "poor",
+     "lead": 5,
+     "A2": 22.53,
+     "A1": 22.69,
+     "A1_minus_A2": 0.16,
+     "ci": [
+      -0.45,
+      0.79
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.0,
+     "NW_minus_A2": -0.53,
+     "ci_NW": [
+      -1.29,
+      0.23
+     ],
+     "vs_Nominal_warn": "tie"
+    },
+    {
+     "preset": "poor",
+     "lead": 10,
+     "A2": 22.52,
+     "A1": 22.69,
+     "A1_minus_A2": 0.17,
+     "ci": [
+      -0.33,
+      0.7
+     ],
+     "vs_A1": "tie",
+     "Nominal_warn": 22.11,
+     "NW_minus_A2": -0.41,
+     "ci_NW": [
+      -1.15,
+      0.33
+     ],
+     "vs_Nominal_warn": "tie"
+    }
+   ]
+  },
+  "pooled_means": {
+   "networkx": {
+    "A0": 24.54,
+    "A0_none": 22.42,
+    "A1": 22.67,
+    "A1_cd": 22.52,
+    "NominalPlanner": 21.45,
+    "Oracle": 16.61,
+    "A2 clean lead 5": 21.38,
+    "A2 moderate lead 5": 22.24,
+    "A2 poor lead 5": 22.19,
+    "Nominal_warn moderate lead 5": 22.52
+   },
+   "ortools": {
+    "A0": 24.54,
+    "A0_none": 22.42,
+    "A1": 22.69,
+    "A1_cd": 22.54,
+    "NominalPlanner": 21.89,
+    "Oracle": 16.67,
+    "A2 clean lead 5": 21.32,
+    "A2 moderate lead 5": 22.8,
+    "A2 poor lead 5": 22.53,
+    "Nominal_warn moderate lead 5": 22.67
+   }
+  },
+  "win_tie_loss": {
+   "networkx": [
+    {
+     "policy": "A2",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 1,
+     "tie": 11,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 2,
+     "tie": 42,
+     "LOSS": 4
+    },
+    {
+     "policy": "A2",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 1,
+     "tie": 11,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 45,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 1,
+     "tie": 11,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 45,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 0,
+     "tie": 39,
+     "LOSS": 9
+    },
+    {
+     "policy": "A2",
+     "reference": "Nominal_warn",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "Nominal_warn",
+     "group": "shock scenarios",
+     "WIN": 1,
+     "tie": 43,
+     "LOSS": 4
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 7,
+     "tie": 41,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 8,
+     "tie": 40,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 7,
+     "tie": 41,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 8,
+     "LOSS": 4
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 0,
+     "tie": 43,
+     "LOSS": 5
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 44,
+     "LOSS": 1
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 11,
+     "tie": 36,
+     "LOSS": 1
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 4,
+     "tie": 43,
+     "LOSS": 1
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 0,
+     "tie": 37,
+     "LOSS": 11
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "Nominal_warn",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "Nominal_warn",
+     "group": "shock scenarios",
+     "WIN": 1,
+     "tie": 42,
+     "LOSS": 5
+    }
+   ],
+   "ortools": [
+    {
+     "policy": "A2",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 2,
+     "tie": 42,
+     "LOSS": 4
+    },
+    {
+     "policy": "A2",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 44,
+     "LOSS": 1
+    },
+    {
+     "policy": "A2",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 45,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 1,
+     "tie": 46,
+     "LOSS": 1
+    },
+    {
+     "policy": "A2",
+     "reference": "Nominal_warn",
+     "group": "NO_SHOCK",
+     "WIN": 1,
+     "tie": 11,
+     "LOSS": 0
+    },
+    {
+     "policy": "A2",
+     "reference": "Nominal_warn",
+     "group": "shock scenarios",
+     "WIN": 1,
+     "tie": 47,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 2,
+     "tie": 46,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 4,
+     "tie": 44,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 45,
+     "LOSS": 0
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 9,
+     "LOSS": 3
+    },
+    {
+     "policy": "Nominal_warn",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 2,
+     "tie": 44,
+     "LOSS": 2
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A0_none",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A0_none",
+     "group": "shock scenarios",
+     "WIN": 3,
+     "tie": 44,
+     "LOSS": 1
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1",
+     "group": "shock scenarios",
+     "WIN": 11,
+     "tie": 36,
+     "LOSS": 1
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1_cd",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "A1_cd",
+     "group": "shock scenarios",
+     "WIN": 4,
+     "tie": 44,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "NominalPlanner",
+     "group": "NO_SHOCK",
+     "WIN": 0,
+     "tie": 12,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "NominalPlanner",
+     "group": "shock scenarios",
+     "WIN": 0,
+     "tie": 48,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "Nominal_warn",
+     "group": "NO_SHOCK",
+     "WIN": 1,
+     "tie": 11,
+     "LOSS": 0
+    },
+    {
+     "policy": "RiskHeuristic",
+     "reference": "Nominal_warn",
+     "group": "shock scenarios",
+     "WIN": 0,
+     "tie": 46,
+     "LOSS": 2
+    }
+   ]
+  },
+  "coverage": {
+   "networkx": {
+    "LARGER_SPIKE": 0.803,
+    "MULTI_ZONE_SIMULTANEOUS": 0.803,
+    "NO_SHOCK": 0.802,
+    "SHOCK_PLUS_DRIFT": 0.804,
+    "TUNING": 0.803
+   },
+   "ortools": {
+    "LARGER_SPIKE": 0.803,
+    "MULTI_ZONE_SIMULTANEOUS": 0.803,
+    "NO_SHOCK": 0.802,
+    "SHOCK_PLUS_DRIFT": 0.804,
+    "TUNING": 0.803
+   },
+   "what": "mean per-run ACI interval coverage (cov_calibrated) of A1's 80% intervals, target 0.80, from day4_eval_metrics.csv; this is forecast calibration, not an allocation outcome"
+  },
+  "backend_agreement": {
+   "computed_in_step6_from": "the two day4_eval_metrics.csv files (unmet incl. pending equal, run by run)",
+   "rows_matched": 6300,
+   "by_policy": {
+    "A0": {
+     "runs": 150,
+     "identical_unmet": 150
+    },
+    "A0_none": {
+     "runs": 150,
+     "identical_unmet": 150
+    },
+    "A1": {
+     "runs": 150,
+     "identical_unmet": 148
+    },
+    "A1_cd": {
+     "runs": 150,
+     "identical_unmet": 148
+    },
+    "A2": {
+     "runs": 1800,
+     "identical_unmet": 1176
+    },
+    "NominalPlanner": {
+     "runs": 150,
+     "identical_unmet": 45
+    },
+    "Nominal_warn": {
+     "runs": 1800,
+     "identical_unmet": 468
+    },
+    "Oracle": {
+     "runs": 150,
+     "identical_unmet": 48
+    },
+    "RiskHeuristic": {
+     "runs": 1800,
+     "identical_unmet": 1800
+    }
+   },
+   "verdicts_same_on_both_backends": true,
+   "note": "equal to the counts in results/day4_eval/day4_backend_comparison.md for every policy"
+  },
+  "false_alarm_cost": {
+   "networkx": {
+    "H2a_extra_trips_NO_SHOCK_rate3_vs_0": [
+     32.47,
+     28.6,
+     36.47
+    ],
+    "H2b_extra_unmet_pooled_shock_rate3_vs_0": [
+     1.69,
+     0.78,
+     2.57
+    ]
+   },
+   "ortools": {
+    "H2a_extra_trips_NO_SHOCK_rate3_vs_0": [
+     31.37,
+     27.53,
+     35.37
+    ],
+    "H2b_extra_unmet_pooled_shock_rate3_vs_0": [
+     1.35,
+     0.54,
+     2.16
+    ]
+   }
+  },
+  "verdicts": {
+   "H1": "inconclusive (not supported) on both backends",
+   "H2": "supported on both backends",
+   "H3": "inconclusive (not supported) on both backends",
+   "H4": "supported (sanity/leak check: lead-0 runs identical)"
+  },
+  "estimator_brier_skill_k6": {
+   "source": "results/day4_calibration_summary.csv (tuning-side data, not the evaluation)",
+   "max_by_preset_and_data": {
+    "clean / TUNING scenario": 0.117,
+    "clean / random schedules": 0.281,
+    "moderate / TUNING scenario": 0.015,
+    "moderate / random schedules": 0.064,
+    "poor / TUNING scenario": 0.0,
+    "poor / random schedules": 0.011
+   }
+  }
+ },
+ "prototype": {
+  "latency_http_step": {
+   "what": "time for one /api/step request (one simulation step for every policy in the run, plus the state JSON), TUNING seed 0, 120 steps, laptop on mains power",
+   "ortools": {
+    "source": "prototype/logs/benchmark_ortools_20261208.md (python -m prototype.benchmark --backends ortools --reference both, run 8 Dec 2026 in Step 6)",
+    "rows": {
+     "2 policies": {
+      "median_ms": 27.4,
+      "p95_ms": 44.2,
+      "max_ms": 113.9
+     },
+     "3 policies": {
+      "median_ms": 41.2,
+      "p95_ms": 73.3,
+      "max_ms": 159.3
+     },
+     "5 policies": {
+      "median_ms": 42.2,
+      "p95_ms": 71.4,
+      "max_ms": 212.1
+     },
+     "2 policies + Oracle": {
+      "median_ms": 32.7,
+      "p95_ms": 46.7,
+      "max_ms": 128.9
+     },
+     "3 policies + Oracle": {
+      "median_ms": 40.9,
+      "p95_ms": 62.2,
+      "max_ms": 152.7
+     },
+     "5 policies + Oracle": {
+      "median_ms": 47.3,
+      "p95_ms": 71.0,
+      "max_ms": 173.4
+     }
+    }
+   },
+   "networkx": {
+    "source": "prototype/logs/benchmark_networkx_20261208.md (Step 5, 8 Dec 2026; overlapped a parity run)",
+    "rows": {
+     "2 policies": {
+      "median_ms": 23.7,
+      "p95_ms": 41.7,
+      "max_ms": 74.6
+     },
+     "3 policies": {
+      "median_ms": 36.2,
+      "p95_ms": 62.6,
+      "max_ms": 141.6
+     },
+     "5 policies": {
+      "median_ms": 45.3,
+      "p95_ms": 74.8,
+      "max_ms": 151.9
+     },
+     "2 policies + Oracle": {
+      "median_ms": 26.6,
+      "p95_ms": 42.3,
+      "max_ms": 82.2
+     },
+     "3 policies + Oracle": {
+      "median_ms": 41.0,
+      "p95_ms": 66.7,
+      "max_ms": 143.1
+     },
+     "5 policies + Oracle": {
+      "median_ms": 48.8,
+      "p95_ms": 86.7,
+      "max_ms": 163.1
+     }
+    }
+   },
+   "page_tick_floor_ms": {
+    "2 policies": 200,
+    "3-5 policies": 300,
+    "NetworkX": 350
+   },
+   "note": "prototype/logs/ is not committed (ignored); the figures are also in results/final_tables.md"
+  },
+  "latency_tick_refit_steps": {
+   "what": "engine tick (one step for every policy, no HTTP) on the 9 steps of TUNING seed 0 where a forecaster refits; median / p95 / max over those 9 steps",
+   "ortools": {
+    "source": "prototype/logs/benchmark_ortools_20261208.md (Step 6)",
+    "rows": {
+     "2 policies": {
+      "n": 9,
+      "median_ms": 90.3,
+      "p95_ms": 118.3,
+      "max_ms": 130.8
+     },
+     "3 policies": {
+      "n": 9,
+      "median_ms": 129.0,
+      "p95_ms": 207.9,
+      "max_ms": 215.6
+     },
+     "5 policies": {
+      "n": 9,
+      "median_ms": 138.2,
+      "p95_ms": 214.1,
+      "max_ms": 233.0
+     },
+     "2 policies + Oracle": {
+      "n": 9,
+      "median_ms": 73.1,
+      "p95_ms": 103.2,
+      "max_ms": 104.2
+     },
+     "3 policies + Oracle": {
+      "n": 9,
+      "median_ms": 132.9,
+      "p95_ms": 198.0,
+      "max_ms": 201.2
+     },
+     "5 policies + Oracle": {
+      "n": 9,
+      "median_ms": 131.8,
+      "p95_ms": 210.8,
+      "max_ms": 212.2
+     }
+    }
+   },
+   "networkx": {
+    "source": "prototype/logs/benchmark_networkx_20261208.md (Step 5)",
+    "rows": {
+     "2 policies": {
+      "n": 9,
+      "median_ms": 58.3,
+      "p95_ms": 75.3,
+      "max_ms": 76.0
+     },
+     "3 policies": {
+      "n": 9,
+      "median_ms": 119.8,
+      "p95_ms": 149.8,
+      "max_ms": 150.2
+     },
+     "5 policies": {
+      "n": 9,
+      "median_ms": 118.7,
+      "p95_ms": 156.6,
+      "max_ms": 157.5
+     },
+     "2 policies + Oracle": {
+      "n": 9,
+      "median_ms": 64.2,
+      "p95_ms": 85.9,
+      "max_ms": 86.0
+     },
+     "3 policies + Oracle": {
+      "n": 9,
+      "median_ms": 124.4,
+      "p95_ms": 168.6,
+      "max_ms": 169.5
+     },
+     "5 policies + Oracle": {
+      "n": 9,
+      "median_ms": 126.4,
+      "p95_ms": 173.2,
+      "max_ms": 173.6
+     }
+    }
+   },
+   "erratum": "results/prototype_phase5_report.md:204-207 'Tick on refit steps (median / max)' came from an earlier, unsaved run and does not match the saved NetworkX log; use these rows (results/errata.md E6)."
+  },
+  "parity": {
+   "ortools": {
+    "equal": 42,
+    "of": 42,
+    "taken": "2026-12-08 19:08:02"
+   },
+   "networkx": {
+    "equal": 32,
+    "of": 42,
+    "taken": "2026-12-08 19:09:15"
+   },
+   "cells": "7 scenarios x (A0, A0_none, NominalPlanner, A1, A1_cd, Oracle), one seed each",
+   "source": "python -m prototype.parity; results/prototype_final_state.md lists every cell"
+  },
+  "recordings_equal_stored": "4 of 4 evaluated recordings end on the stored values (results/prototype_phase5_report.md section C)",
+  "soak": [
+   {
+    "when": "8 Dec 2026, Step 4",
+    "what": "python -m prototype.soak --repeat 3",
+    "result": "15 of 15 case runs passed",
+    "source": "results/prototype_phase4_report.md"
+   },
+   {
+    "when": "8 Dec 2026, Step 4",
+    "what": "MAVRYX_SOAK=1 pytest tests/test_prototype_soak.py",
+    "result": "5 passed (557 s)",
+    "source": "results/prototype_phase4_report.md"
+   },
+   {
+    "when": "8 Dec 2026, Step 5",
+    "what": "MAVRYX_SOAK=1 pytest tests/test_prototype_soak.py",
+    "result": "5 passed (694 s incl. 379 s Modern Standby)",
+    "source": "results/prototype_phase5_report.md"
+   }
+  ],
+  "test_counts_by_suite": [
+   {
+    "count": "116 tests (1 skip-if-no-OR-Tools)",
+    "suite": "whole suite, Day 2",
+    "date": "29 Nov 2026",
+    "commit": "not recorded",
+    "source": "README.md line 379"
+   },
+   {
+    "count": "148 passed, 1 skipped",
+    "suite": "whole suite, Day 3 / before Day 4",
+    "date": "29 Nov - 3 Dec 2026",
+    "commit": "not recorded",
+    "source": "README.md line 412; results/day4_summary.md line 24"
+   },
+   {
+    "count": "180 passed / 202 passed",
+    "suite": "master / day4b-review-replay before the merge",
+    "date": "6 Dec 2026",
+    "commit": "e61ded0 / eb47072 (+ uncommitted work)",
+    "source": "results/unification_report.md"
+   },
+   {
+    "count": "233 passed",
+    "suite": "whole suite",
+    "date": "6 Dec 2026",
+    "commit": "35ba56b (tag integration-v1)",
+    "source": "results/submission_verification.md"
+   },
+   {
+    "count": "250 passed",
+    "suite": "whole suite (no prototype tests existed in it)",
+    "date": "6 Dec 2026",
+    "commit": "e2e7987",
+    "source": "results/unification_report.md"
+   },
+   {
+    "count": "286 passed",
+    "suite": "whole suite incl. 36 prototype tests",
+    "date": "6 Dec 2026",
+    "commit": "0e54504 + uncommitted prototype",
+    "source": "results/prototype_phase1_inspection.md"
+   },
+   {
+    "count": "162 passed",
+    "suite": "prototype tests only (4 files)",
+    "date": "8 Dec 2026",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase3_report.md"
+   },
+   {
+    "count": "184 passed, 5 skipped",
+    "suite": "prototype tests only (soak gated)",
+    "date": "8 Dec 2026",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase4_report.md"
+   },
+   {
+    "count": "250 passed",
+    "suite": "pre-existing (non-prototype) tests",
+    "date": "8 Dec 2026",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase5_report.md"
+   },
+   {
+    "count": "203 passed, 5 skipped",
+    "suite": "prototype tests only (soak gated)",
+    "date": "8 Dec 2026",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase5_report.md"
+   },
+   {
+    "count": "250 passed",
+    "suite": "pre-existing (non-prototype) tests",
+    "date": "8 Dec 2026 (Step 6)",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase6_report.md"
+   },
+   {
+    "count": "203 passed, 5 skipped",
+    "suite": "prototype tests only (soak gated)",
+    "date": "8 Dec 2026 (Step 6)",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase6_report.md"
+   },
+   {
+    "count": "250 passed",
+    "suite": "pre-existing (non-prototype) tests",
+    "date": "8 Dec 2026 (Step 7)",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase7_report.md"
+   },
+   {
+    "count": "203 passed, 5 skipped",
+    "suite": "prototype tests only (soak gated)",
+    "date": "8 Dec 2026 (Step 7)",
+    "commit": "0e54504 + uncommitted",
+    "source": "results/prototype_phase7_report.md"
+   }
+  ],
+  "test_counts_note": "Each count is as recorded in its source for that suite, date and commit. Different rows are different suites: never add or compare them as one number."
+ },
+ "errata": {
+  "file": "results/errata.md",
+  "items": [
+   "E1 '~90% is anticipation' -> current-rate Oracle recovers ~8.5% at move cost 0.1",
+   "E2 Day 4 evaluation 'not run' -> run 6 Dec 2026 with the false-alarm sweep",
+   "E3 horizon-1 ablation does not test multi-step vs myopic planning",
+   "E4 Day 2 'A0_none ties A1 in 5 of 7' -> 6 of 7 (+1 loss)",
+   "E5 prototype README '0.4 units per run' -> 0.37 repositioning trips per run",
+   "E6 Step 5 report refit latency column -> saved log values"
+  ]
+ },
+ "changes_since_step6": [
+  "seven_scenario_comparison: per-cell bootstrap_sensitivity (10 seeds x 20,000 resamples) and 'borderline' flags added; note on COLLAPSE rewritten (was: 'Quote 4 of 7 only with Day 3 table').",
+  "oracle_headroom: pointer to results/oracle_reconciliation.md; headroom.csv marked superseded as a whole.",
+  "day3.diagnostic_current_rate.wording: rewritten to state 8.5% at move cost 0.1 first (was: 'about 8-10%').",
+  "horizon1_ablation.wording: adds that it is not evidence about look-ahead.",
+  "prototype.latency_tick_refit_steps: new (refit-step tick latency from the saved logs).",
+  "prototype.test_counts_by_suite: Step 6 and Step 7 runs added.",
+  "errata, changes_since_step6: new sections.",
+  "No value present in the Step 6 version was changed; generator moved from a scratch folder to results/scripts/."
+ ]
+}

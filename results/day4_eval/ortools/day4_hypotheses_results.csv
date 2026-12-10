@@ -1,0 +1,10 @@
+id,test,diff,ci_lo,ci_hi,outcome
+H1,"A1 - A2 unmet, POOLED moderate lead 5",-0.10833333333333334,-1.066875,0.8416666666666667,not supported
+H3,"Nominal_warn - A2 unmet, POOLED moderate lead 5",-0.13333333333333333,-1.0083333333333333,0.6916666666666667,not supported
+H2a,"NO_SHOCK reposition trips, rate 3.0 - rate 0.0",31.366666666666667,27.533333333333335,35.36666666666667,holds
+H2b,"pooled shock-scenario unmet, rate 3.0 - rate 0.0",1.35,0.5416666666666666,2.158333333333333,holds
+H2,H2a and H2b together,,,,supported
+H4 clean,"A1 - A2 unmet, POOLED lead 0",0.0,0.0,0.0,tie
+H4 moderate,"A1 - A2 unmet, POOLED lead 0",0.0,0.0,0.0,tie
+H4 poor,"A1 - A2 unmet, POOLED lead 0",0.0,0.0,0.0,tie
+H4,no WIN at lead 0 in any preset,,,,supported
