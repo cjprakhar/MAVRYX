@@ -1,0 +1,238 @@
+{
+ "schema_version": 2,
+ "built": "2026-12-08 18:34:30",
+ "default": "tuning_default",
+ "backend": "ortools",
+ "fallback": false,
+ "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+ "tree_clean": false,
+ "changed_or_untracked_files": 21,
+ "items": [
+  {
+   "id": "tuning_default",
+   "label": "1. TUNING, seed 0: A0_none and A1 (the default pair)",
+   "description": "The page's opening run, recorded to the end.",
+   "scenario": "TUNING",
+   "seed": 0,
+   "policies": [
+    "A0_none",
+    "A1"
+   ],
+   "reference": "Oracle",
+   "what_if": false,
+   "shock": null,
+   "backend": {
+    "requested": "auto",
+    "active": "ortools",
+    "fallback": false,
+    "reason": null,
+    "solver_version": "ortools 9.15.6755"
+   },
+   "steps": 200,
+   "end_unmet_incl_pending": {
+    "A0_none": 13,
+    "A1": 12,
+    "Oracle": 13
+   },
+   "stored_unmet_incl_pending": {
+    "A0": 12,
+    "A0_none": 13,
+    "NominalPlanner": 11,
+    "A1": 12,
+    "A1_cd": 12,
+    "Oracle": 13
+   },
+   "file": "tuning_default.json.gz",
+   "sha256": "5b9c147e5c30dd9aafd52ff38ee6e52d4cabcfbb762f20137dadf362a8eafcdf",
+   "bytes": 183367,
+   "recorded_at": "2026-12-08 18:34:30",
+   "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+   "tree_clean": false,
+   "changed_or_untracked_files": 21
+  },
+  {
+   "id": "larger_spike",
+   "label": "2. LARGER_SPIKE, seed 7: A0 and A1 (no clear difference)",
+   "description": "A scenario where the 30-seed comparison shows no clear difference between A1 and A0 (seed chosen by the same rule as the page preset).",
+   "scenario": "LARGER_SPIKE",
+   "seed": 7,
+   "policies": [
+    "A0",
+    "A1"
+   ],
+   "reference": "Oracle",
+   "what_if": false,
+   "shock": null,
+   "backend": {
+    "requested": "auto",
+    "active": "ortools",
+    "fallback": false,
+    "reason": null,
+    "solver_version": "ortools 9.15.6755"
+   },
+   "steps": 200,
+   "end_unmet_incl_pending": {
+    "A0": 24,
+    "A1": 24,
+    "Oracle": 21
+   },
+   "stored_unmet_incl_pending": {
+    "A0": 24,
+    "A0_none": 24,
+    "NominalPlanner": 20,
+    "A1": 24,
+    "A1_cd": 24,
+    "Oracle": 21
+   },
+   "file": "larger_spike.json.gz",
+   "sha256": "8f16577286f3288817ee9357e7fe1b499653931b9cab390bc7f9b4ff1ec2363a",
+   "bytes": 192719,
+   "recorded_at": "2026-12-08 18:34:30",
+   "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+   "tree_clean": false,
+   "changed_or_untracked_files": 21
+  },
+  {
+   "id": "shock_plus_drift",
+   "label": "3. SHOCK_PLUS_DRIFT, seed 8: A0 and A1",
+   "description": "Sudden shock on a gradual drift (the main preset seed).",
+   "scenario": "SHOCK_PLUS_DRIFT",
+   "seed": 8,
+   "policies": [
+    "A0",
+    "A1"
+   ],
+   "reference": "Oracle",
+   "what_if": false,
+   "shock": null,
+   "backend": {
+    "requested": "auto",
+    "active": "ortools",
+    "fallback": false,
+    "reason": null,
+    "solver_version": "ortools 9.15.6755"
+   },
+   "steps": 200,
+   "end_unmet_incl_pending": {
+    "A0": 9,
+    "A1": 5,
+    "Oracle": 3
+   },
+   "stored_unmet_incl_pending": {
+    "A0": 9,
+    "A0_none": 5,
+    "NominalPlanner": 8,
+    "A1": 5,
+    "A1_cd": 5,
+    "Oracle": 3
+   },
+   "file": "shock_plus_drift.json.gz",
+   "sha256": "2ffbfd6e19030e8c9d168d282a11d9dfa7a07cb7b63d4fcaf9b78755722938a4",
+   "bytes": 194381,
+   "recorded_at": "2026-12-08 18:34:30",
+   "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+   "tree_clean": false,
+   "changed_or_untracked_files": 21
+  },
+  {
+   "id": "five_policies",
+   "label": "4. SHOCK_PLUS_DRIFT, seed 18: all five policies",
+   "description": "A0, A0_none, NominalPlanner, A1 and A1_cd on one trace (a seed where A1 repositions after the shock).",
+   "scenario": "SHOCK_PLUS_DRIFT",
+   "seed": 18,
+   "policies": [
+    "A0",
+    "A0_none",
+    "NominalPlanner",
+    "A1",
+    "A1_cd"
+   ],
+   "reference": "Oracle",
+   "what_if": false,
+   "shock": null,
+   "backend": {
+    "requested": "auto",
+    "active": "ortools",
+    "fallback": false,
+    "reason": null,
+    "solver_version": "ortools 9.15.6755"
+   },
+   "steps": 200,
+   "end_unmet_incl_pending": {
+    "A0": 31,
+    "A0_none": 25,
+    "NominalPlanner": 23,
+    "A1": 23,
+    "A1_cd": 23,
+    "Oracle": 14
+   },
+   "stored_unmet_incl_pending": {
+    "A0": 31,
+    "A0_none": 25,
+    "NominalPlanner": 23,
+    "A1": 23,
+    "A1_cd": 23,
+    "Oracle": 14
+   },
+   "file": "five_policies.json.gz",
+   "sha256": "4f5df986e6cace92723e95097494bf1e89ea25ebab83d3ff2986239c7eb36f48",
+   "bytes": 261399,
+   "recorded_at": "2026-12-08 18:34:30",
+   "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+   "tree_clean": false,
+   "changed_or_untracked_files": 21
+  },
+  {
+   "id": "whatif_shock",
+   "label": "5. WHAT-IF: TUNING, seed 0, zone B x6 from step 40 (not evaluated)",
+   "description": "A what-if shock added to TUNING seed 0 (zone B, multiplier 6, steps 40 to 59). Not an evaluated scenario and has no stored counterpart.",
+   "scenario": "TUNING",
+   "seed": 0,
+   "policies": [
+    "A0_none",
+    "A1",
+    "A1_cd"
+   ],
+   "reference": "Oracle",
+   "what_if": true,
+   "shock": {
+    "zones": [
+     "B"
+    ],
+    "multiplier": 6.0,
+    "start": 40,
+    "duration": 20
+   },
+   "backend": {
+    "requested": "auto",
+    "active": "ortools",
+    "fallback": false,
+    "reason": null,
+    "solver_version": "ortools 9.15.6755"
+   },
+   "steps": 200,
+   "end_unmet_incl_pending": {
+    "A0_none": 10,
+    "A1": 10,
+    "A1_cd": 10,
+    "Oracle": 9
+   },
+   "stored_unmet_incl_pending": {},
+   "file": "whatif_shock.json.gz",
+   "sha256": "8b65382842de51d62032a25b543a204051ab898d5cd6cebbac29a02d37121647",
+   "bytes": 229740,
+   "recorded_at": "2026-12-08 18:34:30",
+   "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+   "tree_clean": false,
+   "changed_or_untracked_files": 21
+  }
+ ],
+ "options": {
+  "file": "options.json",
+  "sha256": "73af79d6e6f987ddbae0e9911fb335f3b228937e302ae20b0ae08d32944fceaa"
+ },
+ "results": {
+  "file": "results.json",
+  "sha256": "e92c3d5554d1760945b5fef12fa898b7b165dae6dd6d70fb13039a3bea9ede8c"
+ }
+}

@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mavryx-prototype-state-v2",
+  "title": "MAVRYX prototype state (schema_version 2)",
+  "description": "One schema for the live API (/api/state) and for saved sessions. A saved session ('recording') carries one 'policy_frame' per step; replaying it rebuilds exactly this state. Every field that cannot be filled is null and has a reason next to it; nothing is invented. Approximate unit prices are coordinator OUTPUTS, never planning inputs.",
+  "$ref": "#/$defs/state",
+  "$defs": {
+    "zone_ints": {"type": "array", "items": {"type": "integer"}},
+    "nullable_number": {"type": ["number", "null"]},
+    "backend": {
+      "type": "object",
+      "required": ["requested", "active", "fallback", "reason", "solver_version"],
+      "properties": {
+        "requested": {"enum": ["auto", "ortools", "networkx"]},
+        "active": {"enum": ["ortools", "networkx"]},
+        "fallback": {"type": "boolean", "description": "true when OR-Tools was wanted but NetworkX is in use; the page must show it"},
+        "reason": {"type": ["string", "null"]},
+        "solver_version": {"type": ["string", "null"]}
+      }
+    },
+    "shock": {
+      "type": "object",
+      "required": ["kind", "zones", "start", "end", "multiplier", "holds", "injected"],
+      "properties": {
+        "kind": {"enum": ["SPIKE", "COLLAPSE", "RAMP"]},
+        "zones": {"type": "array", "items": {"type": "string"}},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "multiplier": {"type": ["number", "null"]},
+        "holds": {"type": "boolean"},
+        "injected": {"type": "boolean", "description": "true = added live as a what-if overlay"}
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "required": ["kind", "what_if", "label", "zones", "start", "end", "multiplier", "extra_requests", "extra_by_zone", "stream"],
+      "properties": {
+        "kind": {"const": "SPIKE"},
+        "what_if": {"const": true},
+        "label": {"type": "string"},
+        "zones": {"type": "array", "items": {"type": "string"}},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0},
+        "multiplier": {"type": "number"},
+        "extra_requests": {"type": "integer", "minimum": 0},
+        "extra_by_zone": {"type": "object"},
+        "stream": {"type": "string"}
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["scenario", "evaluated_scenario", "seed", "seed_set", "horizon", "fleet", "max_wait", "service_duration", "zones", "travel", "shocks", "modified"],
+      "properties": {
+        "scenario": {"type": "string"},
+        "evaluated_scenario": {"type": "boolean", "description": "false once a what-if overlay has been added"},
+        "seed": {"type": "integer", "minimum": 0},
+        "seed_set": {"type": "string"},
+        "horizon": {"type": "integer", "minimum": 1},
+        "fleet": {"type": "integer", "minimum": 1},
+        "max_wait": {"type": "integer"},
+        "service_duration": {"type": "integer"},
+        "zones": {"type": "array", "items": {"type": "string"}},
+        "travel": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+        "shocks": {"type": "array", "items": {"$ref": "#/$defs/shock"}},
+        "modified": {"type": "boolean"}
+      }
+    },
+    "trace": {
+      "type": "object",
+      "required": ["shared", "sha256", "prefix_sha256", "what_if", "what_if_label", "overlays"],
+      "properties": {
+        "shared": {"const": true, "description": "all policies read the same arrays"},
+        "sha256": {"type": "string", "description": "of the whole counts array as it is now (changes when an overlay is added)"},
+        "prefix_sha256": {"type": "string", "description": "of the counts for the steps already processed (never changes afterwards)"},
+        "what_if": {"type": "boolean"},
+        "what_if_label": {"type": ["string", "null"]},
+        "overlays": {"type": "array", "items": {"$ref": "#/$defs/overlay"}}
+      }
+    },
+    "policy_frame": {
+      "description": "Everything about one policy that is not cumulative. This is what a saved session stores per step.",
+      "type": "object",
+      "required": ["t", "zones", "vehicles", "in_transit", "moves", "series_point", "metrics", "internals", "internals_reason"],
+      "properties": {
+        "t": {"type": "integer", "minimum": -1, "description": "last processed step (-1 = before the first step)"},
+        "zones": {
+          "type": "object",
+          "required": ["idle", "travelling", "serving", "pending", "cum_unmet", "cum_served"],
+          "properties": {
+            "idle": {"$ref": "#/$defs/zone_ints"}, "travelling": {"$ref": "#/$defs/zone_ints"},
+            "serving": {"$ref": "#/$defs/zone_ints"}, "pending": {"$ref": "#/$defs/zone_ints"},
+            "cum_unmet": {"$ref": "#/$defs/zone_ints"}, "cum_served": {"$ref": "#/$defs/zone_ints"}
+          }
+        },
+        "vehicles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status", "zone", "free_step"],
+            "properties": {
+              "id": {"type": "integer"},
+              "status": {"enum": ["idle", "travelling", "serving"]},
+              "zone": {"type": "integer", "description": "current zone if idle, otherwise the destination zone"},
+              "free_step": {"type": "integer", "description": "step at which the unit becomes available again"}
+            }
+          }
+        },
+        "in_transit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["vehicle", "kind", "from", "to", "depart", "arrive"],
+            "properties": {
+              "vehicle": {"type": "integer"}, "kind": {"enum": ["dispatch", "reposition"]},
+              "from": {"type": "integer"}, "to": {"type": "integer"},
+              "depart": {"type": "integer"}, "arrive": {"type": "integer"}
+            }
+          }
+        },
+        "moves": {"type": "array", "items": {"$ref": "#/$defs/move"}, "description": "repositioning ordered at the last step"},
+        "series_point": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/series_point"}]},
+        "metrics": {"$ref": "#/$defs/metrics"},
+        "internals": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/internals"}]},
+        "internals_reason": {"type": ["string", "null"], "description": "why internals is null"}
+      }
+    },
+    "move": {
+      "type": "object",
+      "required": ["from", "to", "units", "travel"],
+      "properties": {
+        "from": {"type": "string"}, "to": {"type": "string"},
+        "units": {"type": "integer", "minimum": 1}, "travel": {"type": "integer"},
+        "benefit": {"type": ["number", "null"], "description": "A1 family only: sum of destination marginal-value bids (gross, from the policy's own bids; not a dual price)"},
+        "given_up": {"type": ["number", "null"]},
+        "dest_mean": {"type": ["number", "null"]},
+        "dest_lo": {"type": ["integer", "null"]},
+        "dest_hi": {"type": ["integer", "null"]}
+      }
+    },
+    "series_point": {
+      "type": "object",
+      "required": ["unmet", "served", "cum_unmet", "pending", "idle", "travelling", "serving", "dispatch_moves", "reposition_moves", "cum_moves"],
+      "properties": {
+        "unmet": {"type": "integer"}, "served": {"type": "integer"}, "cum_unmet": {"type": "integer"},
+        "pending": {"type": "integer"}, "idle": {"type": "integer"}, "travelling": {"type": "integer"},
+        "serving": {"type": "integer"}, "dispatch_moves": {"type": "integer"},
+        "reposition_moves": {"type": "integer"}, "cum_moves": {"type": "integer"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["requests", "served", "unmet", "pending", "unmet_incl_pending", "service_rate", "avg_response", "units_moved", "dispatch_trips", "reposition_trips", "utilisation", "served_per_move"],
+      "properties": {
+        "requests": {"type": "integer", "description": "total = served + unmet + pending (checked at every step)"},
+        "served": {"type": "integer"}, "unmet": {"type": "integer"}, "pending": {"type": "integer"},
+        "unmet_incl_pending": {"type": "integer"},
+        "service_rate": {"$ref": "#/$defs/nullable_number"}, "avg_response": {"$ref": "#/$defs/nullable_number"},
+        "units_moved": {"type": "integer"}, "dispatch_trips": {"type": "integer"}, "reposition_trips": {"type": "integer"},
+        "utilisation": {"$ref": "#/$defs/nullable_number"}, "served_per_move": {"$ref": "#/$defs/nullable_number"}
+      }
+    },
+    "internals": {
+      "description": "A1 family only. Read-only view of what the policy computed at the last step.",
+      "type": "object",
+      "required": ["kind", "step", "quantile_model", "quantile_levels", "refits", "coverage_target", "interval_level_pct", "move_penalty", "planning_horizon", "solver", "zones", "coordinator_moves", "prices", "price_note", "cusum", "cusum_reason", "unavailable"],
+      "properties": {
+        "kind": {"enum": ["a1", "a1_cd"]},
+        "step": {"type": "integer"},
+        "quantile_model": {"type": "boolean", "description": "false during cold start: no quantile forecast exists yet"},
+        "quantile_levels": {"type": "array", "items": {"type": "number"}},
+        "refits": {"type": "integer"},
+        "coverage_target": {"type": "number"},
+        "interval_level_pct": {"type": "integer"},
+        "move_penalty": {"type": "number"},
+        "planning_horizon": {"type": "integer"},
+        "solver": {
+          "type": "object", "required": ["status", "ms", "objective", "fallbacks"],
+          "properties": {"status": {"type": "string"}, "ms": {"$ref": "#/$defs/nullable_number"},
+                         "objective": {"$ref": "#/$defs/nullable_number"}, "fallbacks": {"type": "integer"}}
+        },
+        "zones": {"type": "array", "items": {"$ref": "#/$defs/internals_zone"}},
+        "coordinator_moves": {"type": "array", "items": {"$ref": "#/$defs/move"}},
+        "prices": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": ["number", "null"]}}],
+                   "description": "approximate per-zone unit prices; null when the coordinator solved no flow at this step"},
+        "price_note": {"const": "approximate unit price: a coordinator OUTPUT, never a planning input"},
+        "cusum": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/cusum"}]},
+        "cusum_reason": {"type": ["string", "null"]},
+        "unavailable": {"type": "object", "description": "field -> reason, for values that cannot be filled at this step"}
+      }
+    },
+    "internals_zone": {
+      "type": "object",
+      "required": ["zone", "arrivals", "pending", "idle", "busy_or_inbound", "reliability", "reliability_flag", "coverage", "calibration_error", "scored", "price", "change_hold", "horizons"],
+      "properties": {
+        "zone": {"type": "string"}, "arrivals": {"type": "integer"}, "pending": {"type": "integer"},
+        "idle": {"type": "integer"}, "busy_or_inbound": {"type": "integer"},
+        "reliability": {"$ref": "#/$defs/nullable_number"},
+        "reliability_flag": {"enum": ["ok", "low", null]},
+        "coverage": {"$ref": "#/$defs/nullable_number"}, "calibration_error": {"$ref": "#/$defs/nullable_number"},
+        "scored": {"type": "integer"}, "price": {"$ref": "#/$defs/nullable_number"},
+        "change_hold": {"type": ["boolean", "null"], "description": "A1_cd only: forecast replaced by the detector's fast Poisson rate"},
+        "horizons": {"type": "array", "items": {"$ref": "#/$defs/horizon"}}
+      }
+    },
+    "horizon": {
+      "type": "object",
+      "required": ["h", "mean", "lo", "hi", "raw", "aci_alpha", "bids"],
+      "properties": {
+        "h": {"type": "integer", "minimum": 1},
+        "mean": {"type": "number"}, "lo": {"type": "integer"}, "hi": {"type": "integer"},
+        "raw": {"oneOf": [{"type": "null"}, {"type": "array", "items": {"type": "number"}}], "description": "uncalibrated quantiles; null during cold start"},
+        "aci_alpha": {"$ref": "#/$defs/nullable_number"},
+        "bids": {"type": "array", "items": {"type": "number"}}
+      }
+    },
+    "cusum": {
+      "type": "object",
+      "required": ["threshold", "ratio_up", "hold_steps", "zones", "detections"],
+      "properties": {
+        "threshold": {"type": "number"}, "ratio_up": {"type": "number"}, "hold_steps": {"type": "integer"},
+        "zones": {"type": "array", "items": {
+          "type": "object",
+          "required": ["zone", "stat_up", "stat_down", "run_up", "run_down", "baseline_rate", "on_hold", "hold_until", "onset_estimate"],
+          "properties": {
+            "zone": {"type": "string"}, "stat_up": {"type": "number"}, "stat_down": {"type": "number"},
+            "run_up": {"type": "integer"}, "run_down": {"type": "integer"}, "baseline_rate": {"type": "number"},
+            "on_hold": {"type": "boolean"}, "hold_until": {"type": ["integer", "null"]},
+            "onset_estimate": {"type": ["integer", "null"]}
+          }}},
+        "detections": {"type": "array", "items": {
+          "type": "object", "required": ["step", "zone", "direction"],
+          "properties": {"step": {"type": "integer"}, "zone": {"type": "string"}, "direction": {"enum": ["up", "down"]}}}}
+      }
+    },
+    "policy_header": {
+      "type": "object",
+      "required": ["id", "label", "kind", "config_source", "config_sha256", "initial"],
+      "properties": {
+        "id": {"type": "string"}, "label": {"type": "string"},
+        "kind": {"enum": ["baseline", "planner", "a1", "a1_cd"]},
+        "config_source": {"type": "array", "items": {"type": "string"}},
+        "config_sha256": {"type": "object"},
+        "initial": {"$ref": "#/$defs/zone_ints"}
+      }
+    },
+    "policy_state": {
+      "allOf": [
+        {"$ref": "#/$defs/policy_header"},
+        {"$ref": "#/$defs/policy_frame"},
+        {"type": "object", "required": ["series", "move_log"],
+         "properties": {
+           "series": {"type": "array", "items": {"$ref": "#/$defs/series_point"}},
+           "move_log": {"type": "array", "items": {
+             "type": "object", "required": ["step", "moves"],
+             "properties": {"step": {"type": "integer"}, "moves": {"type": "array", "items": {"$ref": "#/$defs/move"}}}}},
+           "forecast_history": {"type": ["object", "null"], "description": "Step 4: one-step-ahead forecast per decision step {steps, mean, lo, hi, hold}; the forecast made at step s is for arrivals at step s+1. Null without internals."},
+           "calibration": {"type": ["object", "null"], "description": "Step 4, computed from this run: {target, covered, scored, rate, rate_reason, per_zone, scored_on_hold, note}. Null without internals."},
+           "allocation": {"type": ["array", "null"], "description": "Step 4: per zone {zone, idle, sent, received, after}: available vehicles at the decision and after this step's proposed moves."},
+           "why": {"type": "array", "items": {"type": "string"}, "description": "Step 4: template sentences built only from internals, moves and allocation (prototype/explain.py); empty without internals."}
+         }}
+      ]
+    },
+    "state": {
+      "type": "object",
+      "required": ["schema_version", "kind", "banner", "session", "meta", "backend", "t", "done", "failed", "trace", "demand", "true_rate", "policies", "recorded"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "kind": {"enum": ["live", "recorded"]},
+        "banner": {"type": "string", "description": "'recorded session' text when kind is recorded; the page must show it"},
+        "session": {
+          "type": "object", "required": ["id", "run_id", "complete"],
+          "properties": {"id": {"type": "string"}, "run_id": {"type": "integer"},
+                         "complete": {"type": "boolean", "description": "recorded sessions only: all steps present"}}
+        },
+        "meta": {"$ref": "#/$defs/meta"},
+        "backend": {"$ref": "#/$defs/backend"},
+        "t": {"type": "integer", "minimum": 0, "description": "steps processed; also the index of the next step"},
+        "done": {"type": "boolean"},
+        "failed": {"type": ["string", "null"], "description": "set when a step raised; the session must be reset"},
+        "trace": {"$ref": "#/$defs/trace"},
+        "demand": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+        "true_rate": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+        "policies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/policy_state"}},
+        "recorded": {"oneOf": [{"type": "null"}, {"type": "object"}],
+                     "description": "stored evaluation results for this scenario and seed (OR-Tools runs); null for custom or what-if runs"},
+        "reference": {"type": ["object", "null"], "description": "Step 4: the clairvoyant Oracle run on the same trace {id, label, backend, series, cum_unmet, pending, stored_unmet_incl_pending, stored_reason, stored_source}; a benchmark, not a policy. Null when not run."}
+      }
+    },
+    "recording": {
+      "type": "object",
+      "required": ["schema_version", "kind", "banner", "session", "meta", "backend", "trace", "policies", "frames", "complete"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "kind": {"const": "recording"},
+        "banner": {"type": "string"},
+        "session": {"type": "object", "required": ["id", "run_id"]},
+        "meta": {"$ref": "#/$defs/meta"},
+        "backend": {"$ref": "#/$defs/backend"},
+        "trace": {
+          "type": "object",
+          "required": ["counts", "rates", "what_if", "what_if_label", "overlays"],
+          "properties": {
+            "counts": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}},
+            "rates": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+            "what_if": {"type": "boolean"}, "what_if_label": {"type": ["string", "null"]},
+            "overlays": {"type": "array", "items": {"$ref": "#/$defs/overlay"}}
+          }
+        },
+        "policies": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/policy_header"}},
+        "frames": {"type": "array", "items": {
+          "type": "object", "required": ["t", "policies"],
+          "properties": {"t": {"type": "integer"},
+                         "policies": {"type": "object", "additionalProperties": {"$ref": "#/$defs/policy_frame"}}}}},
+        "complete": {"type": "boolean"},
+        "recorded": {"oneOf": [{"type": "null"}, {"type": "object"}]},
+        "reference": {"type": ["object", "null"], "description": "Step 4: the Oracle reference over the whole recording (optional; older recordings have none)"}
+      }
+    }
+  }
+}

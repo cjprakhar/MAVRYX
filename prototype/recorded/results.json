@@ -1,0 +1,695 @@
+{
+ "per_scenario": {
+  "rows": [
+   {
+    "scenario": "TUNING",
+    "tuning_scenario": true,
+    "a1_unmet": 17.7,
+    "comparisons": {
+     "A0": {
+      "diff": 2.9,
+      "lo": 1.6,
+      "hi": 4.266666666666667,
+      "reading": "A1 fewer (interval above 0)",
+      "ref_unmet": 20.6,
+      "seeds_a1_fewer": 19,
+      "seeds_equal": 6,
+      "seeds_a1_more": 5,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": 0.2666666666666666,
+      "lo": -0.2674999999999997,
+      "hi": 0.9,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 17.966666666666665,
+      "seeds_a1_fewer": 7,
+      "seeds_equal": 18,
+      "seeds_a1_more": 5,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -0.4333333333333333,
+      "lo": -1.7,
+      "hi": 0.9,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 17.266666666666666,
+      "seeds_a1_fewer": 12,
+      "seeds_equal": 2,
+      "seeds_a1_more": 16,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": true,
+     "c2": true,
+     "met": true
+    }
+   },
+   {
+    "scenario": "LARGER_SPIKE",
+    "tuning_scenario": false,
+    "a1_unmet": 40.36666666666667,
+    "comparisons": {
+     "A0": {
+      "diff": -0.1666666666666666,
+      "lo": -2.833333333333333,
+      "hi": 2.433333333333333,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 40.2,
+      "seeds_a1_fewer": 14,
+      "seeds_equal": 2,
+      "seeds_a1_more": 14,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": -1.0666666666666669,
+      "lo": -2.2333333333333334,
+      "hi": -0.0333333333333333,
+      "reading": "A1 more (interval below 0)",
+      "ref_unmet": 39.3,
+      "seeds_a1_fewer": 1,
+      "seeds_equal": 23,
+      "seeds_a1_more": 6,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -1.3,
+      "lo": -3.6666666666666665,
+      "hi": 1.0333333333333334,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 39.06666666666667,
+      "seeds_a1_fewer": 13,
+      "seeds_equal": 3,
+      "seeds_a1_more": 14,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": false,
+     "c2": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "MULTI_ZONE_SIMULTANEOUS",
+    "tuning_scenario": false,
+    "a1_unmet": 15.266666666666667,
+    "comparisons": {
+     "A0": {
+      "diff": 0.5666666666666667,
+      "lo": -1.0341666666666665,
+      "hi": 2.100833333333321,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 15.833333333333334,
+      "seeds_a1_fewer": 15,
+      "seeds_equal": 3,
+      "seeds_a1_more": 12,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": -0.0666666666666666,
+      "lo": -0.4666666666666667,
+      "hi": 0.4,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 15.2,
+      "seeds_a1_fewer": 1,
+      "seeds_equal": 26,
+      "seeds_a1_more": 3,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -0.8666666666666667,
+      "lo": -2.466666666666667,
+      "hi": 0.6,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 14.4,
+      "seeds_a1_fewer": 12,
+      "seeds_equal": 1,
+      "seeds_a1_more": 17,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": false,
+     "c2": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "COLLAPSE",
+    "tuning_scenario": false,
+    "a1_unmet": 11.9,
+    "comparisons": {
+     "A0": {
+      "diff": 1.5333333333333334,
+      "lo": 0.0333333333333333,
+      "hi": 3.0,
+      "reading": "A1 fewer (interval above 0)",
+      "ref_unmet": 13.433333333333334,
+      "seeds_a1_fewer": 18,
+      "seeds_equal": 4,
+      "seeds_a1_more": 8,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": 0.0,
+      "lo": -0.5,
+      "hi": 0.4,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 11.9,
+      "seeds_a1_fewer": 3,
+      "seeds_equal": 26,
+      "seeds_a1_more": 1,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -1.2,
+      "lo": -2.2,
+      "hi": -0.1666666666666666,
+      "reading": "A1 more (interval below 0)",
+      "ref_unmet": 10.7,
+      "seeds_a1_fewer": 8,
+      "seeds_equal": 5,
+      "seeds_a1_more": 17,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": false,
+     "c2": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "GRADUAL_DRIFT",
+    "tuning_scenario": false,
+    "a1_unmet": 37.266666666666666,
+    "comparisons": {
+     "A0": {
+      "diff": 4.233333333333333,
+      "lo": 2.1,
+      "hi": 6.566666666666666,
+      "reading": "A1 fewer (interval above 0)",
+      "ref_unmet": 41.5,
+      "seeds_a1_fewer": 20,
+      "seeds_equal": 1,
+      "seeds_a1_more": 9,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": -0.1,
+      "lo": -0.6666666666666666,
+      "hi": 0.5,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 37.166666666666664,
+      "seeds_a1_fewer": 4,
+      "seeds_equal": 20,
+      "seeds_a1_more": 6,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -0.5333333333333333,
+      "lo": -2.2,
+      "hi": 1.2666666666666666,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 36.733333333333334,
+      "seeds_a1_fewer": 11,
+      "seeds_equal": 4,
+      "seeds_a1_more": 15,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": true,
+     "c2": false,
+     "met": false
+    }
+   },
+   {
+    "scenario": "SHOCK_PLUS_DRIFT",
+    "tuning_scenario": false,
+    "a1_unmet": 17.433333333333334,
+    "comparisons": {
+     "A0": {
+      "diff": 4.1,
+      "lo": 2.433333333333333,
+      "hi": 5.7,
+      "reading": "A1 fewer (interval above 0)",
+      "ref_unmet": 21.533333333333335,
+      "seeds_a1_fewer": 22,
+      "seeds_equal": 1,
+      "seeds_a1_more": 7,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": -0.2333333333333333,
+      "lo": -0.5333333333333333,
+      "hi": 0.0666666666666666,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 17.2,
+      "seeds_a1_fewer": 1,
+      "seeds_equal": 24,
+      "seeds_a1_more": 5,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -0.6,
+      "lo": -1.8666666666666667,
+      "hi": 0.6333333333333333,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 16.833333333333332,
+      "seeds_a1_fewer": 13,
+      "seeds_equal": 5,
+      "seeds_a1_more": 12,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": true,
+     "c2": true,
+     "met": true
+    }
+   },
+   {
+    "scenario": "LONG_HORIZON_REPEATED",
+    "tuning_scenario": false,
+    "a1_unmet": 49.16666666666666,
+    "comparisons": {
+     "A0": {
+      "diff": 1.9,
+      "lo": -0.3333333333333333,
+      "hi": 4.166666666666667,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 51.06666666666667,
+      "seeds_a1_fewer": 18,
+      "seeds_equal": 1,
+      "seeds_a1_more": 11,
+      "n_seeds": 30
+     },
+     "A0_none": {
+      "diff": -0.6666666666666666,
+      "lo": -2.0,
+      "hi": 0.6666666666666666,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 48.5,
+      "seeds_a1_fewer": 10,
+      "seeds_equal": 4,
+      "seeds_a1_more": 16,
+      "n_seeds": 30
+     },
+     "NominalPlanner": {
+      "diff": -1.2666666666666666,
+      "lo": -2.9,
+      "hi": 0.3008333333333212,
+      "reading": "no clear difference (interval includes 0)",
+      "ref_unmet": 47.9,
+      "seeds_a1_fewer": 10,
+      "seeds_equal": 6,
+      "seeds_a1_more": 14,
+      "n_seeds": 30
+     }
+    },
+    "criterion": {
+     "c1": false,
+     "c2": true,
+     "met": false
+    }
+   }
+  ],
+  "counts": {
+   "A0": {
+    "A1 fewer": 4,
+    "no clear difference": 3,
+    "A1 more": 0
+   },
+   "A0_none": {
+    "A1 fewer": 0,
+    "no clear difference": 6,
+    "A1 more": 1
+   },
+   "NominalPlanner": {
+    "A1 fewer": 0,
+    "no clear difference": 6,
+    "A1 more": 1
+   }
+  },
+  "criterion": {
+   "met": 2,
+   "of": 7,
+   "rule": "predefined before evaluation: (C1) A0 - A1 unmet, paired 95% bootstrap interval excludes 0, and (C2) faster mean adaptation after the first shock",
+   "source": "results/day2_success.csv"
+  },
+  "sign": "difference = reference - A1 in unmet requests (incl. waiting at the end) per run; positive means A1 had fewer",
+  "source": {
+   "files": [
+    "results/day3_7scen_table.csv",
+    "results/day3_combined_7scen.csv"
+   ],
+   "backend": "ortools",
+   "seeds": "evaluation seeds 0-29",
+   "note": "paired 95% percentile bootstrap, 5000 resamples (evaluation/day3_report.py)"
+  }
+ },
+ "oracle": {
+  "rows": [
+   {
+    "scenario": "TUNING",
+    "A0": 20.6,
+    "A1": 17.7,
+    "Oracle": 12.5,
+    "a1_minus_oracle": 5.199999999999999,
+    "gap_closed": 0.3580246913580249,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "LARGER_SPIKE",
+    "A0": 40.2,
+    "A1": 40.36666666666667,
+    "Oracle": 31.633333333333333,
+    "a1_minus_oracle": 8.733333333333334,
+    "gap_closed": -0.0194552529182876,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "MULTI_ZONE_SIMULTANEOUS",
+    "A0": 15.833333333333334,
+    "A1": 15.266666666666667,
+    "Oracle": 12.033333333333333,
+    "a1_minus_oracle": 3.2333333333333343,
+    "gap_closed": 0.1491228070175437,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "COLLAPSE",
+    "A0": 13.433333333333334,
+    "A1": 11.9,
+    "Oracle": 7.5,
+    "a1_minus_oracle": 4.4,
+    "gap_closed": 0.2584269662921348,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "GRADUAL_DRIFT",
+    "A0": 41.5,
+    "A1": 37.266666666666666,
+    "Oracle": 33.6,
+    "a1_minus_oracle": 3.6666666666666643,
+    "gap_closed": 0.5358649789029538,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "SHOCK_PLUS_DRIFT",
+    "A0": 21.533333333333335,
+    "A1": 17.433333333333334,
+    "Oracle": 10.5,
+    "a1_minus_oracle": 6.933333333333334,
+    "gap_closed": 0.3716012084592145,
+    "n_seeds": 30
+   },
+   {
+    "scenario": "LONG_HORIZON_REPEATED",
+    "A0": 51.06666666666667,
+    "A1": 49.166666666666664,
+    "Oracle": 35.233333333333334,
+    "a1_minus_oracle": 13.93333333333333,
+    "gap_closed": 0.1200000000000003,
+    "n_seeds": 30
+   }
+  ],
+  "gap_note": "share of the A0-to-Oracle gap closed by A1 = (A0 - A1) / (A0 - Oracle)",
+  "source": {
+   "files": [
+    "results/day3_combined_7scen.csv",
+    "results/day3_7scen_table.csv"
+   ],
+   "backend": "ortools",
+   "seeds": "evaluation seeds 0-29"
+  },
+  "by_backend": {
+   "rows": [
+    {
+     "scenario": "LARGER_SPIKE",
+     "networkx": 31.766666666666666,
+     "ortools": 31.633333333333333,
+     "n_seeds": 30
+    },
+    {
+     "scenario": "MULTI_ZONE_SIMULTANEOUS",
+     "networkx": 11.766666666666667,
+     "ortools": 12.033333333333333,
+     "n_seeds": 30
+    },
+    {
+     "scenario": "NO_SHOCK",
+     "networkx": 0.03333333333333333,
+     "ortools": 0.0,
+     "n_seeds": 30
+    },
+    {
+     "scenario": "SHOCK_PLUS_DRIFT",
+     "networkx": 9.933333333333334,
+     "ortools": 10.5,
+     "n_seeds": 30
+    },
+    {
+     "scenario": "TUNING",
+     "networkx": 12.966666666666667,
+     "ortools": 12.5,
+     "n_seeds": 30
+    }
+   ],
+   "files": [
+    "results/day4_eval/networkx/day4_eval_metrics.csv",
+    "results/day4_eval/ortools/day4_eval_metrics.csv"
+   ],
+   "note": "Day 4 Oracle runs on each backend, same seeds 0-29; shown separately, never mixed with the table above"
+  }
+ },
+ "day4": {
+  "rows": [
+   {
+    "id": "H1",
+    "claim": "Advance warning helps: A2 has fewer unmet requests than A1",
+    "label": "inconclusive (interval includes 0 on both backends; not supported)",
+    "parts": {
+     "networkx": {
+      "H1": {
+       "diff": 0.425,
+       "lo": -0.5418749999999999,
+       "hi": 1.3916666666666666,
+       "outcome": "not supported",
+       "test": "A1 - A2 unmet, POOLED moderate lead 5"
+      }
+     },
+     "ortools": {
+      "H1": {
+       "diff": -0.1083333333333333,
+       "lo": -1.066875,
+       "hi": 0.8416666666666667,
+       "outcome": "not supported",
+       "test": "A1 - A2 unmet, POOLED moderate lead 5"
+      }
+     }
+    },
+    "outcome": {
+     "networkx": "not supported",
+     "ortools": "not supported"
+    }
+   },
+   {
+    "id": "H2",
+    "claim": "False alarms have a cost",
+    "label": "supported",
+    "parts": {
+     "networkx": {
+      "H2a": {
+       "diff": 32.46666666666667,
+       "lo": 28.6,
+       "hi": 36.46666666666667,
+       "outcome": "holds",
+       "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0"
+      },
+      "H2b": {
+       "diff": 1.6916666666666669,
+       "lo": 0.7833333333333333,
+       "hi": 2.566666666666667,
+       "outcome": "holds",
+       "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0"
+      }
+     },
+     "ortools": {
+      "H2a": {
+       "diff": 31.366666666666667,
+       "lo": 27.53333333333333,
+       "hi": 35.36666666666667,
+       "outcome": "holds",
+       "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0"
+      },
+      "H2b": {
+       "diff": 1.35,
+       "lo": 0.5416666666666666,
+       "hi": 2.158333333333333,
+       "outcome": "holds",
+       "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0"
+      }
+     }
+    },
+    "outcome": {
+     "networkx": "supported",
+     "ortools": "supported"
+    }
+   },
+   {
+    "id": "H3",
+    "claim": "Uncertainty-aware bidding adds to the warning: A2 has fewer unmet requests than Nominal_warn",
+    "label": "inconclusive (interval includes 0 on both backends; not supported)",
+    "parts": {
+     "networkx": {
+      "H3": {
+       "diff": 0.2833333333333333,
+       "lo": -0.5833333333333334,
+       "hi": 1.1416666666666666,
+       "outcome": "not supported",
+       "test": "Nominal_warn - A2 unmet, POOLED moderate lead 5"
+      }
+     },
+     "ortools": {
+      "H3": {
+       "diff": -0.1333333333333333,
+       "lo": -1.0083333333333333,
+       "hi": 0.6916666666666667,
+       "outcome": "not supported",
+       "test": "Nominal_warn - A2 unmet, POOLED moderate lead 5"
+      }
+     }
+    },
+    "outcome": {
+     "networkx": "not supported",
+     "ortools": "not supported"
+    }
+   },
+   {
+    "id": "H4",
+    "claim": "No gain without lead time (a sanity and leak check)",
+    "label": "supported, trivially: a sanity and leak check that passes when the code is correct",
+    "parts": {
+     "networkx": {
+      "H4 clean": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      },
+      "H4 moderate": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      },
+      "H4 poor": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      }
+     },
+     "ortools": {
+      "H4 clean": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      },
+      "H4 moderate": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      },
+      "H4 poor": {
+       "diff": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "outcome": "tie",
+       "test": "A1 - A2 unmet, POOLED lead 0"
+      }
+     }
+    },
+    "outcome": {
+     "networkx": "supported",
+     "ortools": "supported"
+    }
+   }
+  ],
+  "false_alarm": {
+   "networkx": {
+    "extra_moves_no_shock": {
+     "diff": 32.46666666666667,
+     "lo": 28.6,
+     "hi": 36.46666666666667,
+     "outcome": "holds",
+     "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0"
+    },
+    "extra_unmet_shock": {
+     "diff": 1.6916666666666669,
+     "lo": 0.7833333333333333,
+     "hi": 2.566666666666667,
+     "outcome": "holds",
+     "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0"
+    }
+   },
+   "ortools": {
+    "extra_moves_no_shock": {
+     "diff": 31.366666666666667,
+     "lo": 27.53333333333333,
+     "hi": 35.36666666666667,
+     "outcome": "holds",
+     "test": "NO_SHOCK reposition trips, rate 3.0 - rate 0.0"
+    },
+    "extra_unmet_shock": {
+     "diff": 1.35,
+     "lo": 0.5416666666666666,
+     "hi": 2.158333333333333,
+     "outcome": "holds",
+     "test": "pooled shock-scenario unmet, rate 3.0 - rate 0.0"
+    }
+   }
+  },
+  "false_alarm_note": "A2 at 3.0 false alarms per zone per 100 steps minus A2 with none, lead 5: extra repositioning trips per NO_SHOCK run, and extra unmet requests pooled over the shock scenarios",
+  "primary_backend": "networkx",
+  "source": {
+   "files": [
+    "results/day4_eval/networkx/day4_hypotheses_results.csv",
+    "results/day4_eval/ortools/day4_hypotheses_results.csv"
+   ],
+   "text": "results/day4_eval/day4_hypothesis_evaluation.md",
+   "seeds": "30 paired seeds",
+   "note": "Day 4 primary backend NetworkX; OR-Tools is the sensitivity run. A2 is the early-warning policy evaluated on Day 4; it is not part of this demonstration and never runs together with CUSUM (A1_cd)."
+  }
+ },
+ "claims": {
+  "allowed": [
+   "Calibrated forecasting and coordinated allocation run end to end, in simulation.",
+   "False alarms have a measurable cost (extra vehicle moves, and extra unmet requests in shock scenarios)."
+  ],
+  "not_allowed": [
+   "A1 always has fewer unmet requests than A0.",
+   "A1 does better than the strong baselines (A0_none, NominalPlanner).",
+   "A2 does better than A1.",
+   "ACI (adaptive calibration) improves allocation.",
+   "Early warning always helps.",
+   "MAVRYX does better than the clairvoyant Oracle."
+  ],
+  "scope": "All results are from simulation with synthetic demand; no real data was used."
+ },
+ "snapshot": {
+  "taken": "2026-12-08 18:34:30",
+  "note": "snapshot of the stored-results panel saved with the demo library; in recorded-only mode the result files are not read again"
+ }
+}

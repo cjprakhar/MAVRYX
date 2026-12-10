@@ -1,0 +1,24 @@
+{
+ "note": "SHA-256 of LF-normalised content, recorded on the development machine",
+ "recorded": "2026-12-08 18:40:24",
+ "commit": "0e54504fd376b7913af399376a8d2c706c5e93dd",
+ "frozen": {
+  "results/a1_frozen_config.json": "b50b664ccaeb4b2171b07adc8eb436587ee1f0ded3ccffe4dcc730ad83742c95",
+  "results/a1_frozen_config_v3.json": "2254640cec247ae9f756c143b0e41a97650ebe1d737dce650ba1a0f8f573b672",
+  "results/a2_frozen_config_v1.json": "99d0d052a4211a3550d6a122fa8c6ec6ff386fff6504cb56d6eb446f4e895f1a",
+  "results/day4_estimators.json": "71a4d44e2de680208b583e168d82c9eb6cf7cb4ba3827d9290c1127df7a1d2bd",
+  "results/day4_hypotheses.md": "623dd83fc86d9233eea2cf0ba76fe6046a964fb2357f961ab8f0f626480c4c53"
+ },
+ "stored": {
+  "results/day2_metrics_rerun_ortools.csv": "384b53071878d73b2e5c06e55d8410d980e777e38606270f8cbe236ecbef16d8",
+  "results/day3_cd_metrics.csv": "501318a9322a1c2b350bbb40caa1c51d9b167b4b2515abaaedae85fa1edd8563",
+  "results/day3_7scen_table.csv": "1fff1e5db1cb055f90d8b54f264257f6204ddc3f2fe38f4bf18135e891cc6e2a",
+  "results/day3_combined_7scen.csv": "1b5700794bc661c625f0b4575b7bb9ccf1845e545982874dc77b24714cce153f",
+  "results/day2_success.csv": "7ab3eca93fb4b68bbb92352766cb5d6534b1bb9df927668aa0d331b52dfeffab",
+  "results/day4_eval/networkx/day4_hypotheses_results.csv": "025d8e8fc04cceae87452c75cb001e705aca96f5d4f07d542001c0dc850eae3b",
+  "results/day4_eval/ortools/day4_hypotheses_results.csv": "c3493f1cfbc67e4bbce999adf84a89ac253ea6fdf2de339d0797b0930314ae16",
+  "results/day4_eval/networkx/day4_eval_metrics.csv": "2647a01b4053fc3e115d5f6338963e4990e71e4495c14a618f579bf01f3411bb",
+  "results/day4_eval/ortools/day4_eval_metrics.csv": "3f28497914a4e40e36438ec58be583f880aa3fefc0021268e486542c7efeb2e3",
+  "results/day4_eval/day4_hypothesis_evaluation.md": "5dc48bc0f146bfb5578370d1ce48c0d2c9b7a96bac9cd1583dd4c7002d6861da"
+ }
+}
